@@ -1048,6 +1048,33 @@ html[data-night="1"] .jump-x{background:rgba(58,45,34,.7);border-color:rgba(224,
   .brand svg{width:22px;height:22px}
 }
 
+/* ===== wheel: warm glass ===== */
+.wheel-stage::before{
+  content:"";position:absolute;inset:-16px;border-radius:50%;z-index:0;
+  background:rgba(255,253,249,.55);border:1px solid rgba(169,106,46,.14);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+  box-shadow:0 26px 60px -34px rgba(42,30,22,.5),inset 0 1px 0 rgba(255,255,255,.6)
+}
+.wheel-stage canvas{position:relative;z-index:1;border-radius:50%;
+  box-shadow:0 0 0 1px rgba(169,106,46,.16),0 0 44px -16px rgba(214,150,72,.4)}
+.wheel-stage .pointer{border-top-color:#8A5322;filter:drop-shadow(0 3px 8px rgba(42,30,22,.35))}
+.wheel-stage .hub{z-index:3;width:66px;height:66px;border-radius:50%;
+  background:rgba(255,253,249,.7);border:1px solid rgba(169,106,46,.3);
+  -webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 26px -14px rgba(42,30,22,.55),0 0 22px -10px rgba(214,150,72,.5);
+  color:var(--accent-ink)}
+.winner:not([hidden]){animation:winArrive .9s cubic-bezier(.22,.61,.36,1) both}
+@keyframes winArrive{
+  0%{opacity:0;transform:translateY(8px);box-shadow:0 0 0 0 rgba(214,150,72,0)}
+  55%{opacity:1;transform:none;box-shadow:0 0 42px 6px rgba(214,150,72,.45)}
+  100%{opacity:1;transform:none;box-shadow:0 0 0 0 rgba(214,150,72,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .winner:not([hidden]){animation:none}
+  .wheel-stage::before{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,253,249,.92)}
+  .wheel-stage .hub{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,253,249,.96)}
+}
+
 </style>
 </head>
 <body>
@@ -2526,10 +2553,10 @@ html[data-night="1"] .jump-x{background:rgba(58,45,34,.7);border-color:rgba(224,
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, r - 4, a0, a1);
       ctx.closePath();
-      ctx.fillStyle = i % 2 ? "#EBD9C1" : "#FFFCF6";
+      ctx.fillStyle = i % 2 ? "#F2E3CD" : "#FFFCF6";
       ctx.fill();
-      ctx.strokeStyle = "#E0CDB4";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(169,106,46,.16)";
+      ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.save();
       ctx.translate(cx, cy);
@@ -2537,15 +2564,35 @@ html[data-night="1"] .jump-x{background:rgba(58,45,34,.7);border-color:rgba(224,
       var norm = ((mid % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
       var flip = norm > Math.PI / 2 && norm < Math.PI * 1.5;
       ctx.rotate(flip ? mid + Math.PI : mid);
-      ctx.fillStyle = "#241C15";
+      ctx.fillStyle = "#2A1E16";
       ctx.font = "600 32px Cairo, sans-serif";
       ctx.textAlign = flip ? "left" : "right";
       ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(255,252,246,.65)";
+      ctx.shadowBlur = 6;
       var label = names[i].name.length > 16 ? names[i].name.slice(0, 15) + "…" : names[i].name;
       ctx.fillText(label, flip ? -(r - 26) : r - 26, 0);
       ctx.restore();
     }
-    ctx.beginPath(); ctx.arc(cx, cy, 44, 0, Math.PI * 2); ctx.fillStyle = "#2A1E16"; ctx.fill();
+    /* warm light catching the disc as it turns */
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r - 5, 0, Math.PI * 2); ctx.clip();
+    ctx.translate(cx, cy);
+    ctx.rotate(wheelAngle * 0.5 - 0.6);
+    var lg = ctx.createLinearGradient(-r, -r, r, r);
+    lg.addColorStop(0, "rgba(255,246,232,0)");
+    lg.addColorStop(0.42, "rgba(255,240,214,.5)");
+    lg.addColorStop(0.52, "rgba(255,247,236,.72)");
+    lg.addColorStop(0.62, "rgba(214,150,72,.14)");
+    lg.addColorStop(1, "rgba(214,150,72,0)");
+    ctx.fillStyle = lg;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+    /* rim */
+    ctx.beginPath(); ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(169,106,46,.34)"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(169,106,46,.22)"; ctx.lineWidth = 2; ctx.stroke();
   }
   function spin() {
     if (!youthOpen()) return;
