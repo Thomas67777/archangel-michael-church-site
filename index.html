@@ -124,6 +124,28 @@ ol,ul{padding:0;list-style:none}
 .tb-btn.ask{display:inline-flex;align-items:center;gap:7px}
 .tb-btn.ask .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(169,106,46,.16);flex:none}
 
+/* ============ entrance: a drawn arch that opens on first arrival ============ */
+.threshold{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:1;
+  transition:opacity .85s cubic-bezier(.22,.61,.36,1)}
+.th-hole{position:absolute;left:50%;top:50%;width:216px;height:310px;transform:translate(-50%,-50%) scale(1);
+  border-radius:108px 108px 10px 10px;box-shadow:0 0 0 100vmax #F6F0E6;
+  background:linear-gradient(180deg,#FBF5EA 0%,#F4E8D6 58%,#EEDFC8 100%);
+  transition:transform 1.05s cubic-bezier(.22,.61,.36,1)}
+.th-hole::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.4px solid rgba(169,106,46,.75)}
+.th-line{position:absolute;inset:11px;border-radius:97px 97px 6px 6px;border:1px solid rgba(169,106,46,.32)}
+.th-glow{position:absolute;inset:-8%;border-radius:inherit;
+  background:radial-gradient(70% 60% at 50% 88%,rgba(255,232,196,.75),rgba(255,232,196,0) 72%)}
+.th-kicker{position:absolute;left:50%;top:calc(50% + 176px);transform:translateX(-50%);
+  font-size:12.5px;font-weight:700;letter-spacing:.04em;color:rgba(42,30,22,.55);white-space:nowrap;
+  transition:opacity .45s ease}
+.threshold.open{opacity:0}
+.threshold.open .th-hole{transform:translate(-50%,-50%) scale(1.4)}
+.threshold.fast .th-hole{transition-duration:.34s,.3s}
+.threshold.fast .th-kicker{transition-duration:.2s}
+.threshold.open .th-kicker{opacity:0}
+.threshold.done{display:none}
+@media (prefers-reduced-motion:reduce){.threshold{display:none!important}}
+
 /* ============ hero ============ */
 .hero{position:relative;padding-top:6px;overflow:hidden}
 .hero-media{
@@ -370,6 +392,24 @@ ol,ul{padding:0;list-style:none}
 }
 .trip .band .tnum{position:absolute;bottom:10px;inset-inline-start:14px;font-weight:800;font-size:12px;color:rgba(42,30,22,.55)}
 .trip .band .ticon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;color:rgba(42,30,22,.34)}
+/* introduction panel: the published word about the Agpeya, above the hours */
+.agp-intro{margin:18px 0 22px;background:var(--panel,#fff);border:1px solid rgba(42,30,22,.1);
+  border-radius:22px;overflow:hidden}
+.agp-intro summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;align-items:baseline;
+  justify-content:space-between;gap:12px;background:linear-gradient(160deg,#FBF5EA,#F3E7D4)}
+.agp-intro summary::-webkit-details-marker{display:none}
+.agp-intro .ai-t{font-family:"El Messiri",var(--sans);font-size:17px;font-weight:700;color:var(--ink)}
+.agp-intro .ai-s{font-size:12.5px;font-weight:600;color:rgba(42,30,22,.55);font-style:normal}
+.agp-intro[open] summary{border-bottom:1px solid rgba(42,30,22,.08)}
+.agp-intro .ai-body{padding:6px 18px 18px}
+.agp-intro h4{margin:18px 0 8px;font-family:"El Messiri",var(--sans);font-size:15px;font-weight:700;color:var(--accent-ink)}
+.agp-intro p{margin:0 0 10px;font-size:14.5px;line-height:1.95;color:rgba(42,30,22,.82)}
+.agp-intro .ai-steps{margin:0 0 10px;padding-inline-start:22px;list-style:decimal outside;counter-reset:none}
+.agp-intro .ai-steps li{margin:0 0 7px;font-size:14px;line-height:1.9;color:rgba(42,30,22,.82);display:list-item}
+.agp-intro .ai-steps li::marker{color:var(--accent-ink);font-weight:700;font-size:13px}
+.agp-intro .ai-when li{color:rgba(42,30,22,.88)}
+.agp-intro .ai-what strong{color:var(--ink);font-weight:700}
+.agp-intro .agp-src{margin-top:14px;color:rgba(42,30,22,.45)}
 /* watch divider inside a long hour (نصف الليل has three watches) */
 .agp-watch{margin:26px 0 10px;padding-top:14px;border-top:1px solid rgba(42,30,22,.1);
   font-family:"El Messiri",var(--sans);font-size:19px;font-weight:700;color:var(--accent-ink);letter-spacing:0}
@@ -738,6 +778,11 @@ ol,ul{padding:0;list-style:none}
 </header>
 
 <main>
+  <div class="threshold" id="threshold" aria-hidden="true">
+    <div class="th-hole"><span class="th-glow"></span><span class="th-line"></span></div>
+    <span class="th-kicker">كنيسة الملاك ميخائيل · شطانوف</span>
+  </div>
+
   <section class="hero" id="hero">
     <div class="hero-in">
       <div class="hero-main">
@@ -938,8 +983,31 @@ ol,ul{padding:0;list-style:none}
         <h2 class="display"><span data-t="secAgpeyaTitle1">سبع</span><br><span class="thin" data-t="secAgpeyaTitle2">ساعات</span> <em class="script">الأجبية</em></h2>
         <p class="lede" data-t="secAgpeyaLede">سبع صلوات على مدار اليوم، كل ساعة بمزاميرها.</p>
       </div>
+      <details class="agp-intro" data-reveal>
+      <summary><span class="ai-t">مقدمة الأجبية</span><em class="ai-s">إيه هي، وليه سبع ساعات</em></summary>
+      <div class="ai-body">
+      <h4>أصل كلمة «أجبية»</h4>
+      <p>كلمة "أجبية" ajpia هي كلمة قبطية (القبطية هي اللغة المصرية القديمة)، والكلمة تعني "كتاب السواعي" أو "كتاب الساعات". وهي كلمه ذات أصل قبطي مبنية على كلمة ; ajp أو تي أجب التي تعني "ساعات". وستجد في هذه الصفحة هنا في موقع الأنبا تكلاهيمانوت معلومات عن صلوات الأجبية ونصها الكامل.</p>
+      <h4>كتاب السواعي</h4>
+      <p>تُسْتَخْدَم الأجبية في الأساس عن طريق الكنيسة القبطية الأرثوذكسية. وهي تحتوي على سبع صلوات تُقال على مدار اليوم. وقد تم ترتيب ساعات الصلوات زمنيًا، وكل منها فكرته عبارة عن جزء من حياة السيد المسيح على الأرض. وكل ساعة منها مكونة من مقدمة يتم البدء فيها بـ:</p>
+      <ol class="ai-steps"><li>الصلاة الربانية "أبانا الذي في السماوات"،</li><li>ثم صلاة الشكر،</li><li>وبعدها المزمور الخمسون (مز 51).</li><li>ويتبع تلك المقدمة الثلاثية، تلاوة مجموعة من المزامير،</li><li>ثم مقتطف من أحد الأناجيل،</li><li>ثم قطع الابتهالات.</li><li>وبعد ذلك يتم قول "كيرياليصون" أي "يا رب ارحم" 41 مرة (وهذا العدد يمثل 39 جلدة التي تلقاها السيد المسيح قبل الصلب كما عرضنا سابقًا هنا في موقع الأنبا تكلا، بالإضافة إلى واحدة للحربة في جنبه، وأخيرة للشوك الذي وُضِعَ على رأسه).</li><li>ثم بعض الصلوات القصيرة الأخرى (قدوس قدوس - قدوس الله - قطعة إضافية قبل كيرياليسون في صلاة النوم)..</li><li>ثم ختام كل ساعة</li><li>وبعد ذلك صلاة "ارحمنا يا الله ثم ارحمنا"</li><li>والختام بالصلاة الربانية.</li></ol>
+      <h4>متى نقرأ الأجبية؟</h4>
+      <p>يتم الصلاة بالأجبية على مدار اليوم، وبالطبع مواعيد صلاة الأجبية ليست أوقاتًا ثابتة بالثانية، فإن صَلَّيت صلاة معينة قبل أو بعد موعدها بقليل حسب ظروفك، لن يحدث شيئًا.. فالله لا يَحْتَسِب علينا الأوقات أو عدد الكلمات وغيره في الصلاة.. الله ينظر إلى القلب.</p>
+      <p>ونلاحظ أن التقسيم في عدد الصلوات ومواعيدها مأخوذ خارج المسيحية:- نصف الليل: صلاة الفجر - باكر: صلاة الشروق - السادسة: صلاة الظهر - التاسعة: صلاة العصر - الغروب: صلاة المغرب - النوم: صلاة العشاء.</p>
+      <ol class="ai-steps ai-when"><li>صلاة باكر: توافق الساعة السادسة صباحًا، وهي تُقال بعد الاستيقاظ، أو بعد تسبحة نصف الليل في اليوم السابق.</li><li>صلاة الساعة الثالثة: تُصَلَّى في الساعة التاسعة صباحًا.</li><li>صلاة الساعة السادسة: تُصَلَّى الساعة الثانية عشر ظهرًا (وهي تصلى مع صلاة الساعة الثالثة قبل كل قداس إلهي في رفع البخور).</li><li>صلاه الساعة التاسعة: توافق الثالثة ظهرا، تُصلى كذلك في أيام الأصوام في القداس.</li><li>صلاة الغروب (أو صلاة الساعة الحادية عشر): وموعدها في الخامسة بعد الظهر (قبل حلول الليل).</li><li>صلاة النوم: تُصَلَّى في الساعة السادسة مساء (وهي تُصَلَّى عند حلول المساء، ويتم تلاوتها هي وصلاة الغروب قبل قداسات الصوم الكبير و صوم يونان النبي).</li><li>صلاة نصف الليل: تُصَلَّى قبل حلول منتصف الليل.</li><li>صلاة السِتار: هي صلاة خاصة بالآباء الكهنة و الآباء الرهبان -كما أوضحنا سابقًا هنا في موقع الأنبا تكلاهيمانوت- وكذلك الأحبار الأجلاء من الأساقفة.</li></ol>
+      <h4>كل ساعة وبتتكلم عن إيه</h4>
+      <p class="ai-what"><strong>صلاة باكر</strong> هذه الصلاة مُصممة لتُصلى عند ظهور النور الحقيقي، أي السيد المسيح. وهي تتحدث عن لانهائية الله، وتجسده، وقيامته من الأموات. وهي تعني بتقديمنا الشكر لله لأنه أقامنا من سبات النوم، متضرعين أن يشرق علينا، وينير حياتنا، ويُعطينا قوة قيامته.</p>
+      <p class="ai-what"><strong>صلاة الساعة الثالثة</strong> تعني هذه الصلاة بتذكيرنا بثلاثة أحداث رئيسية: محاكمة الرب يسوع عن طريق بيلاطس البنطي، وصعود السيد المسيح إلى السماوات، وحلول الروح القدس الذي يُطهر قلوبنا ويُجدد حياتنا.</p>
+      <p class="ai-what"><strong>صلاة الساعة السادسة</strong> تُذكرنا هذه الساعة بصلب السيد المسيح وآلامه، طالبين أنه من خلال آلامه المقدسة، يُنقذ عقولنا من الشهوات، ويحول أفكارنا لتذكُر وصاياه، ويجعلنا نورًا للعالم وملحًا للأرض.</p>
+      <p class="ai-what"><strong>صلاة الساعة التاسعة</strong> هذه الصلاة تُذكرنا بموت المسيح الخلاصي بالجسد على الصليب، وقبوله توبة اللص اليمين. ونطلب منه أن يميت شهواتنا الجسدية، ويجعلنا شركاء لمجده، وأن يقبل صلواتنا عندما نقول مع اللص: "اذكرني يا رب متى جئت في ملكوتك" (لو42:23).</p>
+      <p class="ai-what"><strong>صلاة الغروب</strong> صلاة الغروب أو الساعة الحادية عشر تتحدث عن إنزال جسد السيد المسيح من على الصليب. وفي نهاية اليوم نعطي الشكر على عناية الله، ونقر بخطايانا (لو15)، حتى نُدعى ضمن الأُجراء الذين جاءوا في الساعة الحادية عشر (متى1:20-16).</p>
+      <p class="ai-what"><strong>صلاة النوم</strong> أما صلاة نوم فنتذكر فيها دفن السيد المسيح، والعالم الفاني والحساب الأخير، مُتَيَقظين لقدوم الله الوشيك والوقوف قدامه، ونطلب الصفح عن خطايانا، والحماية خلال الليل.</p>
+      <p class="ai-what"><strong>صلاة نصف الليل</strong> وأخيرًا، فصلاة نصف الليل تتحدث عن المجيء الثاني لإلهنا ومخلصنا السيد المسيح، وتنقسم تلك الصلاة لثلاث خدمات، مثل صلاة السيد المسيح في بُستان جثسيماني (متى 1:25-13).</p>
+      <p class="ai-what"><strong>صلاة الستار</strong> صلاة ساعة المساء التي تُدْعَى ساعة حجاب الظلمة أو سِتار الظلمة (ستار بكسر السين) وميعادها أول دخول عتمة الليل وهي خاصة بالآباء الرهبان.</p>
+      <p class="tiny agp-src">المقدمة من موقع الأنبا تكلا (st-takla.org/Agpeya_.html)</p>
+      </div></details>
       <div class="hours" id="hoursList" data-reveal></div>
-      <p class="note" data-t="secAgpeyaNote">دي مزامير الساعة بس. الطلبات والتحليل والألحان مكانها كتاب الأجبية.</p>
+      <p class="note" data-t="secAgpeyaNote">كل ساعة بترتيبها الكامل زي الأجبية المطبوعة، والمزامير بتتقرأ من نفس الكتاب المقدس اللي في الموقع.</p>
     </div>
   </section>
 
@@ -2419,9 +2487,42 @@ ol,ul{padding:0;list-style:none}
     kick();
   }
 
+  /* ---------- entrance: the drawn arch opens once, then never again ---------- */
+  function runThreshold() {
+    var el = $("#threshold");
+    if (!el) return;
+    var seen = false;
+    try { seen = localStorage.getItem("amc2.entered") === "1"; } catch (e) {}
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (seen || reduce) { el.classList.add("done"); if (!seen) { try { localStorage.setItem("amc2.entered", "1"); } catch (e) {} } return; }
+    try { localStorage.setItem("amc2.entered", "1"); } catch (e) {}
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      el.classList.add("done");
+      document.removeEventListener("pointerdown", skip, true);
+      document.removeEventListener("keydown", skip, true);
+      document.removeEventListener("wheel", skip, true);
+    }
+    function open(fast) {
+      if (fast) el.classList.add("fast");
+      el.classList.add("open");
+      if (S.sound === true && typeof sfx === "function") { try { sfx("open"); } catch (e) {} }
+      setTimeout(finish, fast ? 420 : 1150);
+    }
+    function skip() { if (!el.classList.contains("open")) open(true); }
+    document.addEventListener("pointerdown", skip, true);
+    document.addEventListener("keydown", skip, true);
+    document.addEventListener("wheel", skip, { capture: true, passive: true });
+    setTimeout(function () { open(false); }, 780);
+    setTimeout(finish, 2600);
+  }
+
   /* ---------- init ---------- */
   function init() {
     applyStrings();
+    runThreshold();
     var img = $("#heroImg");
     if (img && window.__PHOTO__) img.src = window.__PHOTO__;
     renderSchedule();
