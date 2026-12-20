@@ -1132,6 +1132,22 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
 /* every anchor target clears the sticky bar (height measured in app5.js) */
 [id]{scroll-margin-top:calc(var(--hdr-h,88px) + 14px)}
 
+/* attendance register: calm staggered arrival + one light sweep */
+.att-count{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:18px 0 10px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--paper-2)}
+.att-count .ac-num{font-size:26px;font-weight:700;color:var(--accent-ink);line-height:1}
+.att-count .ac-word{font-size:14px;color:var(--ink-2)}
+.att-count .ac-local{margin-inline-start:auto;font-size:11.5px;color:var(--ink-3);opacity:.85}
+.person-row{position:relative;overflow:hidden}
+.person-row .who b{letter-spacing:0}
+@media (prefers-reduced-motion:no-preference){
+  .person-row{animation:rowIn .46s cubic-bezier(.22,.7,.24,1) both;animation-delay:calc(var(--i,0) * 55ms)}
+  .person-row::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 48%,transparent 74%);
+    transform:translateX(-120%);animation:sweep 1.1s ease-out both;animation-delay:calc(var(--i,0) * 55ms + .18s)}
+}
+@keyframes rowIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes sweep{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+
 </style>
 </head>
 <body>
@@ -1504,6 +1520,11 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
         <p class="swipe-hint" id="swipeHint"></p>
         <div id="signedBox" hidden>
           <div class="counter"><span data-t="presentWord">حضر</span><b id="presentCount">0</b><span data-t="ofWord">من</span><b id="totalCount">0</b></div>
+        </div>
+        <div class="att-count" id="attCountRow">
+          <span class="ac-num" id="attCountNum">٠</span>
+          <span class="ac-word" data-t="attCountWord">حضروا</span>
+          <span class="ac-local" data-t="attLocalNote">الأسماء دي محفوظة على الجهاز ده بس</span>
         </div>
         <input class="field" id="peopleSearch" type="search" placeholder="دور على اسم…" data-t-placeholder="searchPeople" aria-label="بحث في الأسماء">
         <div class="att-list" id="peopleList"></div>
@@ -2546,12 +2567,14 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
       box.innerHTML = '<p class="tiny" style="padding:8px 2px">' + esc(t("noNamesYet")) + "</p>";
       return;
     }
-    box.innerHTML = list.map(function (x) {
-      return '<button class="person-row' + (x.present ? " present" : "") + '" data-id="' + esc(x.id) + '">' +
+    box.innerHTML = list.map(function (x, i) {
+      return '<button class="person-row' + (x.present ? " present" : "") + '" data-id="' + esc(x.id) + '" style="--i:' + Math.min(i, 14) + '">' +
         '<span class="avatar" style="width:38px;height:38px;border-radius:11px;font-size:15px">' + esc(x.name.slice(0, 1)) + "</span>" +
-        '<div class="who"><b>' + esc(x.name) + "</b><span>" + esc(x.phone) + "</span></div>" +
+        '<div class="who"><b>' + esc(x.name) + "</b></div>" +
         '<span class="chip' + (x.present ? " ok" : " plain") + '">' + esc(x.present ? t("presentLabel") : t("tapToRecord")) + "</span></button>";
     }).join("");
+    var cn = $("#attCountNum");
+    if (cn) cn.textContent = String(present).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); });
     $$("#peopleList .person-row").forEach(function (row) {
       row.addEventListener("click", function () {
         var id = row.getAttribute("data-id");
@@ -3238,7 +3261,7 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
       if (el.closest && el.closest(".jump")) continue;
       return true;
     }
-    var readable = document.querySelectorAll(".reader-body,.hbody,.hour-panel,.verse p");
+    var readable = document.querySelectorAll(".reader-body,.hbody,.hour-panel,.verse p,.lede,.note,.tiny,.sec-head,.cn-title,.cn-sub,.cn-next,.att-count,.person-row");
     for (var j = 0; j < readable.length; j++) {
       var rr = readable[j].getBoundingClientRect();
       if (!rr.width || !rr.height) continue;
@@ -3432,6 +3455,37 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
     var id=location.hash.slice(1); if(!id) return;
     var el=document.getElementById(id); if(el) settle(el);
   });
+})();
+
+/* verse of the day: reveal by clipping, never per-character spans (Arabic joining stays intact) */
+(function(){
+  var el=document.getElementById("verseText");
+  if(!el) return;
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce||!("IntersectionObserver" in window)) return;
+  var done=false;
+  function run(){
+    if(done) return; done=true;
+    var txt=(el.textContent||"").trim();
+    if(!txt){el.style.clipPath="";return;}
+    var dur=Math.min(2400,Math.max(1000,txt.length*26));
+    var t0=0;
+    el.style.clipPath="inset(0 0 0 100%)";
+    el.style.willChange="clip-path";
+    function step(ts){
+      if(!t0) t0=ts;
+      var p=Math.min(1,(ts-t0)/dur);
+      var e=1-Math.pow(1-p,3);
+      el.style.clipPath="inset(0 0 0 "+((1-e)*100).toFixed(2)+"%)";
+      if(p<1){requestAnimationFrame(step);}
+      else{el.style.clipPath="";el.style.willChange="";}
+    }
+    requestAnimationFrame(step);
+  }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){if(en.isIntersecting){run();io.disconnect();}});
+  },{threshold:0.35});
+  io.observe(el);
 })();
 
   /* ---------- owner panel ---------- */
