@@ -1333,6 +1333,14 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
 .hero-kicker{color:#FCF6EC;font-size:11px;font-weight:700;letter-spacing:.2em}
 @media (max-width:360px){.sec-head .kicker{font-size:16px}}
 
+/* synaxarium of the day: a link to the published reading for the computed Coptic date */
+.syn-card{margin-top:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.syn-head .kicker{font-family:'Aref Ruqaa','Cairo',serif;font-size:16px;letter-spacing:0;color:var(--accent-ink);margin-bottom:4px}
+.syn-head h3{font-size:19px;font-weight:800}
+.syn-note{max-width:46ch;line-height:1.7}
+.syn-btn{margin-top:2px}
+@media (max-width:360px){.syn-head .kicker{font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -1540,6 +1548,15 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
           </button>
         </form>
         <p class="tiny" data-t="secAngelNote">الأجوبة مجهزة ومكتوبة، مش رد ذكاء اصطناعي حر.</p>
+      </div>
+      <div class="card syn-card" data-reveal id="synCard">
+        <div class="syn-head">
+          <p class="kicker">السنكسار</p>
+          <h3>سنكسار النهاردة</h3>
+        </div>
+        <p class="small muted" id="synDate">—</p>
+        <p class="small muted syn-note">النص منشور على موقع الأنبا تكلا هيمانوت، وبيتفتح من عندهم زي ما هو.</p>
+        <a class="btn btn-ghost syn-btn" id="synLink" href="https://st-takla.org/zJ/index.php/ar-synaxarium?c=&amp;dbl=ar" target="_blank" rel="noopener">افتح سنكسار اليوم</a>
       </div>
     </div>
   </section>
@@ -3958,6 +3975,26 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
   build();
   setTimeout(build,600);
   document.addEventListener("amc:schedule",build);
+})();
+
+/* synaxarium of the day: link to the published page for today's Gregorian date in Cairo */
+(function(){
+  var link=document.getElementById("synLink"), dateEl=document.getElementById("synDate");
+  if(!link) return;
+  function parts(){
+    var f=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+    var m=f.split("-"); return {y:+m[0],mo:+m[1],d:+m[2]};
+  }
+  function build(){
+    var p=parts();
+    link.href="https://st-takla.org/zJ/index.php/ar-synaxarium?c=&dbl=ar&iday="+p.d+"&imonth="+p.mo+"&iyear="+p.y;
+    if(dateEl){
+      var cop=document.getElementById("copticDate");
+      dateEl.textContent=cop&&cop.textContent.trim()?cop.textContent.trim():"";
+    }
+  }
+  build();
+  document.addEventListener("visibilitychange",build);
 })();
 
   /* ---------- owner panel ---------- */
