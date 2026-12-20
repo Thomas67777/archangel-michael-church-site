@@ -1154,6 +1154,13 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
 .reg-row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0;border-top:1px dashed var(--line)}
 .reg-row span:last-child{color:var(--ink-3);font-variant-numeric:tabular-nums}
 
+/* Bible reader: glass highlight on the line you are reading (one element moves, text untouched) */
+.reader-head{backdrop-filter:blur(10px) saturate(1.05);-webkit-backdrop-filter:blur(10px) saturate(1.05)}
+.reader-body .verse-line{position:relative;border-radius:14px;margin-inline:-8px;padding-inline:8px;transition:background-color .34s ease,box-shadow .34s ease}
+.reader-body .verse-line.is-reading{background:linear-gradient(180deg,rgba(255,253,249,.92),rgba(251,243,232,.82));box-shadow:inset 0 0 0 1px rgba(169,106,46,.16),0 8px 22px -16px rgba(36,28,21,.5)}
+html[data-night="1"] .reader-body .verse-line.is-reading{background:linear-gradient(180deg,rgba(48,38,30,.92),rgba(38,30,24,.85));box-shadow:inset 0 0 0 1px rgba(221,179,119,.2)}
+@media (prefers-reduced-motion:reduce){.reader-body .verse-line{transition:none}}
+
 </style>
 </head>
 <body>
@@ -3279,7 +3286,7 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
       if (el.closest && el.closest(".jump")) continue;
       return true;
     }
-    var readable = document.querySelectorAll(".reader-body,.hbody,.hour-panel,.verse p,.lede,.note,.tiny,.sec-head,.cn-title,.cn-sub,.cn-next,.att-count,.person-row");
+    var readable = document.querySelectorAll(".reader-body,.hbody,.hour-panel,.verse p,.lede,.note,.tiny,.sec-head,.cn-title,.cn-sub,.cn-next,.att-count,.person-row,.clock-band,.clock-tiles,.tile,.clock-copy,.reg-group,.reg-row");
     for (var j = 0; j < readable.length; j++) {
       var rr = readable[j].getBoundingClientRect();
       if (!rr.width || !rr.height) continue;
@@ -3559,6 +3566,29 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
     if(now!==last){last=now;sync();}
   },30000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)sync();});
+})();
+
+/* Bible reader: mark the line in the reading band (IntersectionObserver, one element at a time) */
+(function(){
+  var body=document.getElementById("readerBody");
+  if(!body||!("IntersectionObserver" in window)) return;
+  var cur=null, io=null;
+  function bind(){
+    if(io) io.disconnect();
+    io=new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(!en.isIntersecting) return;
+        if(cur===en.target) return;
+        if(cur) cur.classList.remove("is-reading");
+        cur=en.target; cur.classList.add("is-reading");
+      });
+    },{root:body,rootMargin:"-45% 0px -45% 0px",threshold:0});
+    var lines=body.querySelectorAll(".verse-line");
+    for(var i=0;i<lines.length;i++) io.observe(lines[i]);
+  }
+  bind();
+  var mo=new MutationObserver(function(){ cur=null; bind(); });
+  mo.observe(body,{childList:true});
 })();
 
   /* ---------- owner panel ---------- */
