@@ -1253,6 +1253,40 @@ html[data-season="pentecost"] .hl-back{filter:brightness(.92) saturate(1.25) sep
 html[data-season="pentecost"] .hero-layers::after{opacity:1;background:linear-gradient(180deg,rgba(154,34,28,.5),rgba(96,20,18,.24))}
 html[data-night="1"][data-season="nativity"] .hl-back,html[data-night="1"][data-season="lent"] .hl-back{filter:brightness(.42) saturate(.6)}
 
+/* hero glass chips: next events from the site's own schedule */
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.chip-glass{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--line-2) 70%,transparent);
+  background:color-mix(in srgb,var(--card) 78%,transparent);
+  -webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);
+  box-shadow:0 10px 24px -20px rgba(36,28,21,.6),inset 0 1px 0 rgba(255,255,255,.6);
+  color:var(--ink);font-size:13px;line-height:1;text-decoration:none;white-space:nowrap}
+.chip-glass b{font-weight:800}
+.chip-glass span{color:var(--accent-ink);font-weight:700;font-variant-numeric:tabular-nums}
+.chip-glass em{font-style:normal;color:var(--ink-2);font-size:12px}
+@media (prefers-reduced-motion:no-preference){
+  .chip-glass{animation:chipDrift 11s ease-in-out infinite}
+  .chip-glass:nth-child(2){animation-delay:-3.5s}
+  .chip-glass:nth-child(3){animation-delay:-7s}
+}
+@keyframes chipDrift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-3px,0)}}
+@media (max-width:340px){.chip-glass{padding:8px 11px;font-size:12.5px}.chip-glass em{display:none}}
+html[data-season="lent"] .chip-glass{background:color-mix(in srgb,var(--card) 84%,transparent)}
+html[data-season="pentecost"] .chip-glass{background:color-mix(in srgb,var(--card) 84%,transparent)}
+
+/* the church stays sharp, but it sits in the season's light */
+html[data-season="nativity"] .hl-sharp{filter:brightness(.88) saturate(.98)}
+html[data-season="lent"] .hl-sharp{filter:brightness(.82) saturate(.92)}
+html[data-season="pentecost"] .hl-sharp{filter:brightness(.86) saturate(.96)}
+html[data-season="resurrection"] .hl-sharp{filter:brightness(1.03) saturate(1.02)}
+/* Pentecost: crimson sky, rose light on the stone */
+html[data-season="pentecost"] .hl-back{filter:brightness(.48) saturate(.72)}
+html[data-season="pentecost"] .hero-layers::after{opacity:1;background:
+  radial-gradient(115% 82% at 56% 70%,rgba(255,124,112,.17),transparent 60%),
+  linear-gradient(185deg,rgba(138,6,26,.86),rgba(84,4,18,.6))}
+html[data-season="pentecost"] .hl-sharp-box::after{content:"";position:absolute;inset:0;pointer-events:none;
+  mix-blend-mode:soft-light;background:radial-gradient(90% 70% at 50% 78%,rgba(255,130,110,.55),rgba(180,20,40,.15) 60%,transparent 80%)}
+
 </style>
 </head>
 <body>
@@ -1309,6 +1343,7 @@ html[data-night="1"][data-season="nativity"] .hl-back,html[data-night="1"][data-
             <em class="script" data-t="heroScript">شطانوف</em>
           </h1>
           <p class="hero-line" data-t="heroLine">بيت الملاك ميخائيل — صلاة وخدمة وحضور</p>
+          <div class="hero-chips" id="heroChips" aria-label="الجاي في الكنيسة"></div>
           <a class="hero-loc" href="https://www.google.com/maps/search/?api=1&amp;query=%D8%B4%D8%B7%D8%A7%D9%86%D9%88%D9%81%20%D9%85%D8%B1%D9%83%D8%B2%20%D8%A3%D8%B4%D9%85%D9%88%D9%86%20%D8%A7%D9%84%D9%85%D9%86%D9%88%D9%81%D9%8A%D8%A9" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" stroke="currentColor" stroke-width="1.5"/></svg>
             <span data-t="locText">شطانوف، مركز أشمون، المنوفية</span>
@@ -3823,6 +3858,56 @@ html[data-night="1"][data-season="nativity"] .hl-back,html[data-night="1"][data-
   window.__amcSeason={auto:seasonFor,apply:apply};
   apply();
   setInterval(apply,60*60*1000);
+})();
+
+/* hero chips: the next two services plus the verse, read from the live schedule */
+(function(){
+  var box=document.getElementById("heroChips");
+  if(!box) return;
+  var DAY={"الأحد":0,"الاحد":0,"الإثنين":1,"الاثنين":1,"الثلاثاء":2,"الأربعاء":3,"الاربعاء":3,"الأربع":3,"الخميس":4,"الجمعة":5,"السبت":6};
+  function digits(s){
+    return String(s||"").replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));});
+  }
+  function mins(t){
+    var s=digits(t).replace(/\s/g,"");
+    var m=s.match(/(\d{1,2})[:.](\d{2})/);
+    if(!m) return null;
+    var h=+m[1], mi=+m[2];
+    if(/م/.test(s)&&h<12) h+=12;
+    if(/ص/.test(s)&&h===12) h=0;
+    return h*60+mi;
+  }
+  function nextOccurrence(row){
+    var wd=DAY[(row.day||"").trim()];
+    var mm=mins(row.time);
+    if(wd==null||mm==null) return null;
+    var now=new Date();
+    var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(now);
+    var o={}; parts.forEach(function(p){o[p.type]=p.value;});
+    var WD={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+    var today=WD[o.weekday], cur=(+o.hour%24)*60+(+o.minute);
+    var ahead=(wd-today+7)%7;
+    if(ahead===0&&mm<=cur) ahead=7;
+    return ahead*1440+(mm-cur);
+  }
+  function build(){
+    var rows=(typeof S!=="undefined"&&S.schedule)?S.schedule:[];
+    var list=rows.map(function(r){return {r:r,soon:nextOccurrence(r)};})
+      .filter(function(x){return x.soon!=null;})
+      .sort(function(a,b){return a.soon-b.soon;})
+      .slice(0,2);
+    var html=list.map(function(x){
+      return '<span class="chip-glass"><b>'+x.r.day+'</b><span>'+x.r.time+'</span><em>'+x.r.title+'</em></span>';
+    }).join("");
+    var v=document.getElementById("verseRef");
+    if(v&&v.textContent.trim()){
+      html+='<a class="chip-glass" href="#heroVerse"><em>آية اليوم</em><span>'+v.textContent.trim()+'</span></a>';
+    }
+    box.innerHTML=html;
+  }
+  build();
+  setTimeout(build,600);
+  document.addEventListener("amc:schedule",build);
 })();
 
   /* ---------- owner panel ---------- */
