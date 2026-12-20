@@ -1254,7 +1254,7 @@ html[data-season="pentecost"] .hero-layers::after{opacity:1;background:linear-gr
 html[data-night="1"][data-season="nativity"] .hl-back,html[data-night="1"][data-season="lent"] .hl-back{filter:brightness(.42) saturate(.6)}
 
 /* hero glass chips: next events from the site's own schedule */
-.hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
 .chip-glass{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;
   border:1px solid color-mix(in srgb,var(--line-2) 70%,transparent);
   background:color-mix(in srgb,var(--card) 78%,transparent);
@@ -1270,7 +1270,7 @@ html[data-night="1"][data-season="nativity"] .hl-back,html[data-night="1"][data-
   .chip-glass:nth-child(3){animation-delay:-7s}
 }
 @keyframes chipDrift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-3px,0)}}
-@media (max-width:340px){.chip-glass{padding:8px 11px;font-size:12.5px}.chip-glass em{display:none}}
+@media (max-width:360px){.chip-glass{padding:8px 11px;font-size:12.5px}.chip-glass b{display:none}}
 html[data-season="lent"] .chip-glass{background:color-mix(in srgb,var(--card) 84%,transparent)}
 html[data-season="pentecost"] .chip-glass{background:color-mix(in srgb,var(--card) 84%,transparent)}
 
@@ -1286,6 +1286,42 @@ html[data-season="pentecost"] .hero-layers::after{opacity:1;background:
   linear-gradient(185deg,rgba(138,6,26,.86),rgba(84,4,18,.6))}
 html[data-season="pentecost"] .hl-sharp-box::after{content:"";position:absolute;inset:0;pointer-events:none;
   mix-blend-mode:soft-light;background:radial-gradient(90% 70% at 50% 78%,rgba(255,130,110,.55),rgba(180,20,40,.15) 60%,transparent 80%)}
+
+/* cinematic light: a slow beam crossing the sanctuary and a few dust motes */
+.hl-cine{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;mix-blend-mode:screen}
+.hl-beam{position:absolute;top:-32%;left:50%;width:21%;height:172%;filter:blur(11px);
+  background:linear-gradient(180deg,rgba(255,247,226,0),rgba(255,246,222,.78) 24%,rgba(255,236,190,.42) 58%,rgba(255,236,190,0));
+  animation:beamSweep 27s cubic-bezier(.45,0,.55,1) infinite}
+.hl-beam::after{content:"";position:absolute;left:50%;top:6%;width:34%;height:86%;transform:translateX(-50%);
+  filter:blur(7px);background:linear-gradient(180deg,rgba(255,252,240,0),rgba(255,250,232,.55) 40%,rgba(255,250,232,0))}
+@keyframes beamSweep{
+  0%{transform:translate(-118%,0) rotate(11deg);opacity:.12}
+  22%{opacity:.46}
+  50%{transform:translate(-6%,0) rotate(17deg);opacity:.5}
+  72%{opacity:.3}
+  100%{transform:translate(-118%,0) rotate(11deg);opacity:.12}}
+.hl-mote{position:absolute;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,rgba(255,247,224,.95),rgba(255,240,205,0) 72%);
+  animation:moteFloat linear infinite}
+.m1{left:22%;top:62%;width:5px;height:5px;animation-duration:23s;animation-delay:-2s}
+.m2{left:41%;top:48%;width:3px;height:3px;animation-duration:31s;animation-delay:-9s}
+.m3{left:58%;top:70%;width:6px;height:6px;animation-duration:26s;animation-delay:-15s}
+.m4{left:73%;top:55%;width:4px;height:4px;animation-duration:34s;animation-delay:-5s}
+.m5{left:33%;top:78%;width:4px;height:4px;animation-duration:28s;animation-delay:-21s}
+.m6{left:66%;top:34%;width:3px;height:3px;animation-duration:37s;animation-delay:-12s}
+.m7{left:50%;top:84%;width:5px;height:5px;animation-duration:25s;animation-delay:-18s}
+.m8{left:84%;top:66%;width:4px;height:4px;animation-duration:30s;animation-delay:-26s}
+@keyframes moteFloat{
+  0%{opacity:0;transform:translate3d(0,6px,0) scale(.8)}
+  14%{opacity:.72}
+  52%{opacity:.5;transform:translate3d(7px,-34px,0) scale(1)}
+  84%{opacity:.14;transform:translate3d(-5px,-66px,0) scale(.92)}
+  100%{opacity:0;transform:translate3d(-5px,-74px,0) scale(.92)}}
+html[data-season="nativity"] .hl-cine{opacity:.8}
+html[data-season="lent"] .hl-cine{opacity:.5}
+html[data-season="pentecost"] .hl-cine{opacity:.66}
+html[data-season="resurrection"] .hl-cine{opacity:.62}
+@media (prefers-reduced-motion:reduce){.hl-cine{display:none}}
 
 </style>
 </head>
@@ -1330,6 +1366,10 @@ html[data-season="pentecost"] .hl-sharp-box::after{content:"";position:absolute;
               <div class="hlbox hl-fxbox">
                 <span class="hl-light" aria-hidden="true"></span>
                 <span class="hl-glow" aria-hidden="true"></span>
+              </div>
+              <div class="hl-cine" aria-hidden="true">
+                <span class="hl-beam"></span>
+                <span class="hl-mote m1" aria-hidden="true"></span><span class="hl-mote m2" aria-hidden="true"></span><span class="hl-mote m3" aria-hidden="true"></span><span class="hl-mote m4" aria-hidden="true"></span><span class="hl-mote m5" aria-hidden="true"></span><span class="hl-mote m6" aria-hidden="true"></span><span class="hl-mote m7" aria-hidden="true"></span><span class="hl-mote m8" aria-hidden="true"></span>
               </div>
               <span class="hl-glint" aria-hidden="true"></span>
             </div>
