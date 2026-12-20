@@ -1232,6 +1232,27 @@ html[data-night="1"] .reader-body .verse-line.is-reading{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 14px 30px -24px rgba(169,106,46,.5);
 }
 
+/* seasonal backdrop behind the sharp sanctuary */
+.hlbox.hl-sharp-box{animation:breathe 9s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.hlbox.hl-sharp-box{animation:none}}
+@keyframes breathe{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-5px,0)}}
+.hero-layers::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .6s ease;background:none}
+html[data-season="nativity"] .hl-back{filter:brightness(.5) saturate(.7)}
+html[data-season="nativity"] .hero-layers::after{opacity:1;background:
+  radial-gradient(2px 2px at 18% 12%,rgba(255,246,224,.95),transparent 60%),
+  radial-gradient(2px 2px at 72% 8%,rgba(255,246,224,.8),transparent 60%),
+  radial-gradient(1.6px 1.6px at 46% 20%,rgba(255,240,210,.75),transparent 60%),
+  radial-gradient(1.6px 1.6px at 88% 24%,rgba(255,240,210,.7),transparent 60%),
+  radial-gradient(1.4px 1.4px at 32% 32%,rgba(255,240,210,.6),transparent 60%),
+  radial-gradient(120% 90% at 50% 0%,rgba(24,32,58,.55),transparent 60%)}
+html[data-season="lent"] .hl-back{filter:brightness(.62) saturate(.72)}
+html[data-season="lent"] .hero-layers::after{opacity:1;background:linear-gradient(180deg,rgba(62,38,84,.5),rgba(40,24,54,.26))}
+html[data-season="resurrection"] .hl-back{filter:brightness(1.2) saturate(1.02)}
+html[data-season="resurrection"] .hero-layers::after{opacity:1;background:linear-gradient(180deg,rgba(255,248,226,.42),rgba(255,236,190,.14))}
+html[data-season="pentecost"] .hl-back{filter:brightness(.92) saturate(1.25) sepia(.35)}
+html[data-season="pentecost"] .hero-layers::after{opacity:1;background:linear-gradient(180deg,rgba(154,34,28,.5),rgba(96,20,18,.24))}
+html[data-night="1"][data-season="nativity"] .hl-back,html[data-night="1"][data-season="lent"] .hl-back{filter:brightness(.42) saturate(.6)}
+
 </style>
 </head>
 <body>
@@ -1271,7 +1292,7 @@ html[data-night="1"] .reader-body .verse-line.is-reading{
           <div class="hero-tilt" id="heroTilt">
             <div class="hero-layers" id="heroLayers">
               <div class="hlbox"><img class="hl hl-back" id="hlBack" src="hero-backdrop.webp" alt=""></div>
-              <div class="hlbox"><img class="hl hl-sharp" id="hlSharp" src="hero-sharp.webp" alt="كنيسة الملاك ميخائيل شطانوف"></div>
+              <div class="hlbox hl-sharp-box"><img class="hl hl-sharp" id="hlSharp" src="hero-sharp.webp" alt="كنيسة الملاك ميخائيل شطانوف"></div>
               <div class="hlbox hl-fxbox">
                 <span class="hl-light" aria-hidden="true"></span>
                 <span class="hl-glow" aria-hidden="true"></span>
@@ -1785,6 +1806,15 @@ html[data-night="1"] .reader-body .verse-line.is-reading{
       </div>
       <div class="owner-pane" data-pane="data">
         <p class="small muted" data-t="dataNote">التعديلات والأسماء بتتحفظ على الجهاز ده. انسخ البيانات دي وابعتهم عشان يتحطوا في النسخة اللي كل الناس بتشوفها.</p>
+        <label class="label-sm" for="seasonPick" data-t="seasonLabel">موسم الخلفية</label>
+        <select class="field" id="seasonPick">
+          <option value="auto" data-t="seasonAuto">تلقائي حسب التقويم</option>
+          <option value="nativity" data-t="seasonNativity">الميلاد</option>
+          <option value="lent" data-t="seasonLent">الصوم الكبير والبصخة</option>
+          <option value="resurrection" data-t="seasonRes">القيامة</option>
+          <option value="pentecost" data-t="seasonPent">العنصرة</option>
+          <option value="ordinary" data-t="seasonOrd">عادي</option>
+        </select>
         <p class="small muted" data-t="regNote">سجل الحضور: كل جمعة لوحدها، بالأسماء والأرقام عندك انت بس.</p>
         <div id="ownerRegister"></div>
         <button class="btn btn-ghost btn-sm" id="regCsv" data-t="regCsv">نزّل السجل</button>
@@ -3749,6 +3779,50 @@ html[data-night="1"] .reader-body .verse-line.is-reading{
     }).join("");
   };
   window.__amcRenderRatings();
+})();
+
+/* liturgical season for the hero backdrop */
+(function(){
+  function julianEaster(y){
+    var a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7;
+    var mo=Math.floor((d+e+114)/31), da=((d+e+114)%31)+1;
+    var dt=new Date(Date.UTC(y,mo-1,da));
+    dt.setUTCDate(dt.getUTCDate()+13); /* Julian to Gregorian, valid 1900-2099 */
+    return Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate())/864e5;
+  }
+  function cairoToday(){
+    var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-");
+    return {y:+p[0],m:+p[1],d:+p[2]};
+  }
+  function seasonFor(){
+    var c=cairoToday();
+    var t=Date.UTC(c.y,c.m-1,c.d)/864e5;
+    var E=julianEaster(c.y);
+    if(t>=E-55&&t<E) return "lent";
+    if(t>=E&&t<=E+7) return "resurrection";
+    if(t>=E+48&&t<=E+50) return "pentecost";
+    var md=c.m*100+c.d;
+    if(md>=1125||md<=113) return "nativity";
+    return "ordinary";
+  }
+  var KEY="amc2.season";
+  function apply(){
+    var pick="auto"; try{pick=localStorage.getItem(KEY)||"auto";}catch(e){}
+    var s=(pick==="auto")?seasonFor():pick;
+    document.documentElement.setAttribute("data-season",s);
+    return s;
+  }
+  var sel=document.getElementById("seasonPick");
+  if(sel){
+    try{sel.value=localStorage.getItem(KEY)||"auto";}catch(e){}
+    sel.addEventListener("change",function(){
+      try{localStorage.setItem(KEY,sel.value);}catch(e){}
+      apply();
+    });
+  }
+  window.__amcSeason={auto:seasonFor,apply:apply};
+  apply();
+  setInterval(apply,60*60*1000);
 })();
 
   /* ---------- owner panel ---------- */
