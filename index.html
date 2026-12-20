@@ -370,6 +370,9 @@ ol,ul{padding:0;list-style:none}
 }
 .trip .band .tnum{position:absolute;bottom:10px;inset-inline-start:14px;font-weight:800;font-size:12px;color:rgba(42,30,22,.55)}
 .trip .band .ticon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;color:rgba(42,30,22,.34)}
+/* watch divider inside a long hour (نصف الليل has three watches) */
+.agp-watch{margin:26px 0 10px;padding-top:14px;border-top:1px solid rgba(42,30,22,.1);
+  font-family:"El Messiri",var(--sans);font-size:19px;font-weight:700;color:var(--accent-ink);letter-spacing:0}
 .trip .trip-body{padding:16px}
 /* real trip photo: full-bleed, warm and soft so it sits in the coffee palette */
 .trip .trip-photo{margin:0;position:relative;aspect-ratio:5/4;overflow:hidden;background:linear-gradient(135deg,#E7D3B6,#C9A87E)}
@@ -1472,7 +1475,7 @@ ol,ul{padding:0;list-style:none}
 
   /* ---------- bible (fetched on demand from bible.json) ---------- */
   var BIBLE = null, BIBLE_REQ = null;
-  var JSON_VER = "7";
+  var JSON_VER = "8";
   function loadJson(name, check) {
     var base = name + "?v=" + JSON_VER;
     function once(url, opts) {
@@ -1667,6 +1670,7 @@ ol,ul{padding:0;list-style:none}
   }
   function fullHourHtml(hour) {
     return hour.sections.map(function (sec) {
+      if (sec.type === "heading") return '<h3 class="agp-watch">' + esc(sec.title) + "</h3>";
       if (sec.type === "psalm") return psalmDetails(sec.psalm);
       return '<section class="agp-block"><h4>' + esc(sec.title) + "</h4>" +
         '<div class="agp-text">' + esc(sec.body).replace(/\n/g, "<br>") + "</div></section>";
