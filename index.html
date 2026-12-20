@@ -241,7 +241,7 @@ ol,ul{padding:0;list-style:none}
 .hero-tools .tool[aria-pressed="true"]{color:var(--accent-ink);border-color:var(--accent);box-shadow:0 0 16px rgba(214,150,72,.32)}
 
 /* ============ section shell ============ */
-.sec{padding-block:58px;scroll-margin-top:70px}
+.sec{padding-block:58px;scroll-margin-top:calc(var(--hdr-h,88px) + 14px)}
 .sec-head{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-bottom:26px}
 .sec-num{
   display:inline-flex;align-items:center;justify-content:center;
@@ -1128,6 +1128,9 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
 .coptic-line b{font-weight:700;color:var(--ink)}
 .coptic-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;opacity:.85}
 @media (prefers-reduced-motion:no-preference){.coptic-dot{animation:none}}
+
+/* every anchor target clears the sticky bar (height measured in app5.js) */
+[id]{scroll-margin-top:calc(var(--hdr-h,88px) + 14px)}
 
 </style>
 </head>
@@ -3381,6 +3384,54 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
     el.textContent=ar(dd)+" "+M[m-1]+" "+ar(yr);
   }
   try{render();setInterval(render,60000);}catch(e){var l=el.parentNode;if(l)l.style.display="none";}
+})();
+
+/* measure the sticky bar so anchor landings clear it */
+(function(){
+  var bar=document.getElementById("topbar"), root=document.documentElement;
+  function measure(){
+    var h=bar?bar.getBoundingClientRect().height:0;
+    if(h>0) root.style.setProperty("--hdr-h", Math.round(h)+"px");
+  }
+  measure();
+  window.addEventListener("resize",measure,{passive:true});
+  window.addEventListener("orientationchange",measure,{passive:true});
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(measure);}
+  if(window.ResizeObserver&&bar){try{new ResizeObserver(measure).observe(bar);}catch(e){}}
+  setTimeout(measure,700);
+})();
+
+/* keep an anchor landing in place when content above it grows after the jump */
+(function(){
+  var bar=document.getElementById("topbar");
+  function gap(){ return bar?bar.getBoundingClientRect().height:0; }
+  function align(el){
+    var d=el.getBoundingClientRect().top-gap()-14;
+    if(Math.abs(d)>3){ window.scrollBy(0,d); return true; }
+    return false;
+  }
+  function settle(el){
+    if(!el) return;
+    var t0=Date.now(), lastY=-1, lastH=-1, quiet=0, fixes=0;
+    var iv=setInterval(function(){
+      var y=Math.round(window.scrollY), h=Math.round(document.body.scrollHeight);
+      if(y===lastY&&h===lastH){quiet++;} else {quiet=0;}
+      lastY=y; lastH=h;
+      if(quiet>=2&&fixes<10){ if(align(el)) fixes++; }
+      if(Date.now()-t0>2600) clearInterval(iv);
+    },120);
+  }
+  window.__amcSettle=settle;
+  var orig=Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView=function(){
+    var r=orig.apply(this,arguments);
+    try{ if(this&&this.nodeType===1&&this.id) settle(this); }catch(e){}
+    return r;
+  };
+  window.addEventListener("hashchange",function(){
+    var id=location.hash.slice(1); if(!id) return;
+    var el=document.getElementById(id); if(el) settle(el);
+  });
 })();
 
   /* ---------- owner panel ---------- */
