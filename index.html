@@ -1148,6 +1148,12 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
 @keyframes rowIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @keyframes sweep{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
 
+.reg-group{margin:10px 0 14px;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;background:var(--paper-2)}
+.reg-head{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.reg-head b{color:var(--ink)}
+.reg-row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0;border-top:1px dashed var(--line)}
+.reg-row span:last-child{color:var(--ink-3);font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 <body>
@@ -1688,6 +1694,9 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
       </div>
       <div class="owner-pane" data-pane="data">
         <p class="small muted" data-t="dataNote">التعديلات والأسماء بتتحفظ على الجهاز ده. انسخ البيانات دي وابعتهم عشان يتحطوا في النسخة اللي كل الناس بتشوفها.</p>
+        <p class="small muted" data-t="regNote">سجل الحضور: كل جمعة لوحدها، بالأسماء والأرقام عندك انت بس.</p>
+        <div id="ownerRegister"></div>
+        <button class="btn btn-ghost btn-sm" id="regCsv" data-t="regCsv">نزّل السجل</button>
         <textarea class="field" id="dataOut" rows="8" readonly></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-ghost btn-sm" id="copyData" data-t="copyData">انسخ البيانات</button>
@@ -1739,6 +1748,7 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
   /* ---------- state ---------- */
   var S = {
     strings: Object.assign({}, D.STRINGS, load("strings", {})),
+    checkins: load("checkins", []),
     schedule: (function () {
       var rows = load("schedule", D.SCHEDULE);
       var placeholder = !rows || !rows.length || rows.some(function (r) { return !r.time || r.time === "\u2014"; });
@@ -2545,6 +2555,11 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
         }
         var person = { id: uid("p"), name: name, phone: phone, present: true, at: new Date().toISOString() };
         S.people.push(person);
+        var key = (window.__amcAtt ? window.__amcAtt.dayKey() : new Date().toISOString().slice(0, 10));
+        var reg = S.checkins || (S.checkins = []);
+        var dup = reg.filter(function (r) { return r.d === key && r.p === phone; })[0];
+        if (!dup) reg.push({ d: key, n: name, p: phone, t: new Date().toISOString() });
+        save("checkins", reg);
         S.me = { name: name, phone: phone };
         save("people", S.people);
         save("me", S.me);
@@ -2559,19 +2574,22 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
     var box = $("#peopleList");
     if (!box) return;
     var q = ($("#peopleSearch").value || "").trim();
-    var list = S.people.filter(function (x) { return !q || x.name.indexOf(q) !== -1; });
-    var present = S.people.filter(function (x) { return x.present; }).length;
+    var open = window.__amcAtt ? window.__amcAtt.open() : true;
+    var key = window.__amcAtt ? window.__amcAtt.dayKey() : "";
+    var today = (S.checkins || []).filter(function (r) { return r.d === key; });
+    var list = open ? today.filter(function (r) { return !q || r.n.indexOf(q) !== -1; }) : [];
+    var present = open ? today.length : 0;
     $("#presentCount").textContent = present;
-    $("#totalCount").textContent = S.people.length;
+    $("#totalCount").textContent = present;
     if (!list.length) {
       box.innerHTML = '<p class="tiny" style="padding:8px 2px">' + esc(t("noNamesYet")) + "</p>";
       return;
     }
-    box.innerHTML = list.map(function (x, i) {
-      return '<button class="person-row' + (x.present ? " present" : "") + '" data-id="' + esc(x.id) + '" style="--i:' + Math.min(i, 14) + '">' +
-        '<span class="avatar" style="width:38px;height:38px;border-radius:11px;font-size:15px">' + esc(x.name.slice(0, 1)) + "</span>" +
-        '<div class="who"><b>' + esc(x.name) + "</b></div>" +
-        '<span class="chip' + (x.present ? " ok" : " plain") + '">' + esc(x.present ? t("presentLabel") : t("tapToRecord")) + "</span></button>";
+    box.innerHTML = list.map(function (r, i) {
+      return '<div class="person-row present" style="--i:' + Math.min(i, 14) + '">' +
+        '<span class="avatar" style="width:38px;height:38px;border-radius:11px;font-size:15px">' + esc(r.n.slice(0, 1)) + "</span>" +
+        '<div class="who"><b>' + esc(r.n) + "</b></div>" +
+        '<span class="chip ok">' + esc(t("presentLabel")) + "</span></div>";
     }).join("");
     var cn = $("#attCountNum");
     if (cn) cn.textContent = String(present).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); });
@@ -3488,6 +3506,46 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
   io.observe(el);
 })();
 
+/* owner: attendance register, every Friday kept */
+(function(){
+  function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".charAt(+d);});}
+  function fmtDay(d){
+    try{
+      var p=d.split("-");
+      var dt=new Date(Date.UTC(+p[0],+p[1]-1,+p[2],10,0));
+      return new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(dt);
+    }catch(e){return d;}
+  }
+  function groups(){
+    var reg=[]; try{reg=JSON.parse(localStorage.getItem("amc2.checkins")||"[]")||[];}catch(e){}
+    var by={};
+    reg.forEach(function(r){ if(!r||!r.d) return; (by[r.d]=by[r.d]||[]).push(r); });
+    return Object.keys(by).sort().reverse().map(function(d){return {d:d,rows:by[d].sort(function(a,b){return (a.t||"").localeCompare(b.t||"");})};});
+  }
+  window.__amcRenderRegister=function(){
+    var box=document.getElementById("ownerRegister"); if(!box) return;
+    var g=groups();
+    if(!g.length){box.innerHTML='<p class="tiny muted">لسه مفيش حضور متسجل.</p>';return;}
+    box.innerHTML=g.map(function(grp){
+      return '<div class="reg-group"><div class="reg-head"><b>'+fmtDay(grp.d)+'</b><span>'+ar(grp.rows.length)+' حاضر</span></div>'+
+        grp.rows.map(function(r){return '<div class="reg-row"><span>'+String(r.n||"").replace(/[&<>"]/g,"")+'</span><span dir="ltr">'+String(r.p||"")+'</span></div>';}).join("")+
+        '</div>';
+    }).join("");
+  };
+  var csv=document.getElementById("regCsv");
+  if(csv) csv.addEventListener("click",function(){
+    var g=groups(), lines=["\ufeffday,name,phone,time"];
+    g.slice().reverse().forEach(function(grp){grp.rows.forEach(function(r){
+      var name=String(r.n||"").replace(/"/g,'""'), ph=String(r.p||"");
+      lines.push([grp.d,'"'+name+'"',ph,(r.t||"")].join(","));
+    });});
+    var blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="attendance.csv"; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  });
+  window.__amcRenderRegister();
+})();
+
   /* ---------- owner panel ---------- */
   var sheet = $("#ownerSheet");
   function openSheet() {
@@ -3535,6 +3593,7 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
     }, "deleteServant");
     renderStrings();
     // people (attendance roster) and winners stay on this device: they carry names and phone numbers
+    renderRegister();
     $("#dataOut").value = JSON.stringify({
       schedule: S.schedule, trips: S.trips, hymns: S.hymns, servants: S.servants,
       strings: S.strings
@@ -3979,9 +4038,20 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
     startCountdown();
   }
   /* ===== the youth meeting opens on Friday only (Cairo) ===== */
+  var YOUTH_OPEN_WD = 5;      /* Friday */
+  var YOUTH_OPEN_H = 0;       /* opens Friday 00:00 Cairo (Thursday 24:00) */
+  var YOUTH_CLOSE_H = 24;     /* closes Saturday 00:00 Cairo, exclusive */
   function youthOpen() {
-    try { return cdParts(Date.now()).wd === 5; } catch (e) { return true; }
+    try {
+      var p = cdParts(Date.now());
+      return p.wd === YOUTH_OPEN_WD && p.H >= YOUTH_OPEN_H && p.H < YOUTH_CLOSE_H;
+    } catch (e) { return true; }
   }
+  function attDayKey(ts) {
+    var p = cdParts(ts || Date.now());
+    return p.y + "-" + (p.m < 10 ? "0" : "") + p.m + "-" + (p.d < 10 ? "0" : "") + p.d;
+  }
+  window.__amcAtt = { open: youthOpen, dayKey: attDayKey, closeHour: function () { return YOUTH_CLOSE_H; } };
   function nextFridayLabel() {
     var now = Date.now(), p = cdParts(now);
     var ahead = (5 - p.wd + 7) % 7;
