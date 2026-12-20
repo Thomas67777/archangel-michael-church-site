@@ -6,32 +6,41 @@ Archangel Michael Church, Shatnouf — the church's Arabic Coptic Orthodox websi
 
 ## الروابط / Links
 
-- النسخة المنشورة (الموقع الحقيقي): https://files.instinct.com/pgahkvtzuj8f
-- Live published site: https://files.instinct.com/pgahkvtzuj8f
+- الموقع (GitHub Pages): https://thomas67777.github.io/archangel-michael-church-site/
+- The site (GitHub Pages): https://thomas67777.github.io/archangel-michael-church-site/
+- نسخة قديمة على استضافة تانية: https://files.instinct.com/pgahkvtzuj8f
+
+## الريبو ده عام / This repository is public
+
+الريبو ده **عام**، ومحتواه ظاهر لأي حد على github.com، والموقع نفسه شغال على GitHub Pages ومتاح لأي حد عنده اللينك.
+مفيش هنا أي بيانات خاصة: مفيش أسماء مسجلين ولا أرقام تليفونات ولا كلمات سر. الأسماء اللي بتتسجل في قسم الحضور بتتخزن على جهاز اللي بيسجل بس، مش هنا.
+
+This repository is **public**, so its contents are visible to anyone on github.com, and the site itself is served by GitHub Pages and reachable by anyone with the link.
+It holds no private data: no signed-in names, no phone numbers, no passwords. Names entered in the attendance section are stored on the visitor's own device, not here.
 
 ## المهم تعرفه / Please read
 
 **ده الموقع بعد البناء في ملف واحد، مش الكود الأصلي اللي بيتعدل.**
 الملف `index.html` فيه الموقع كله: التنسيقات، والخطوط، وصورة الكنيسة، وكل النصوص والبيانات، والحركة. مفيش ملفات تانية محتاجة.
 الكود المصدري الأصلي (المشروع اللي اتبني منه الموقع) مش موجود هنا، فالتعديل على الملف ده يدوي وصعب.
-عشان تعدّل الموقع بشكل طبيعي، استخدم لوحة المالك على النسخة المنشورة فوق.
 
 **This is the built site in a single file, not the original editable source.**
 `index.html` contains everything: the styles, the fonts, the church photo, all the copy and data, and the animation. No other files are needed.
-The original project source is not included, so editing this file by hand is hard. To change the site the normal way, use the owner panel on the published version above.
+The original project source is not included, so editing this file by hand is hard.
 
 ## التشغيل / Running it
 
-الموقع ثابت بالكامل (static): حط `index.html` على أي استضافة صفحات ثابتة، أو افتحه من أي سيرفر ملفات. مفيش أي حاجة بتتحمّل من موقع تاني.
+الموقع ثابت بالكامل (static): GitHub Pages بيقدم `index.html` زي ما هو. ملف `.nojekyll` موجود عشان الصفحة تتقدم من غير أي معالجة.
 
-Fully static. Put `index.html` on any static host, or serve it from any file server. Nothing loads from a third-party host.
+Fully static. GitHub Pages serves `index.html` as-is; the `.nojekyll` file keeps it from being run through Jekyll. Nothing loads from a third-party host.
 
 ## لوحة المالك / The owner panel
 
-على النسخة المنشورة، لوحة التعديل بتفتح بحساب المالك المسجّل **وكود** بيتعمله هو.
-في النسخة الثابتة دي مفيش حساب مالك، فاللوحة مش هتفتح، والبيانات (الأسماء والحضور) بتتخزن على الجهاز اللي بتفتح منه بس.
+لوحة التعديل بتفتح بكود بيتعمله المالك من اللوحة نفسها، والكود بيتحفظ على الجهاز اللي اتعمل عليه.
+التعديلات والأسماء والحضور بيتحفظوا على نفس الجهاز (في متصفحه)، وبتفضل بعد ما تقفل الصفحة وتفتحها تاني.
 
-On the published version the owner panel opens with the signed-in owner account plus a local code he sets himself. This static copy has no owner identity, so the panel stays closed, and any device-local data (names, attendance) stays on the device you open it from.
+The owner panel opens with a code the owner sets inside the panel itself; the code is stored on the device where it was set.
+Edits, names and attendance are saved in that device's browser storage and survive closing and reopening the page.
 
 ## المحتوى / Content
 
