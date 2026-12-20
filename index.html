@@ -1657,7 +1657,7 @@ html[data-night="1"] .jump-x{background:rgba(58,45,34,.7);border-color:rgba(224,
     winners: load("winners", []),
     code: load("code", null),
     apiKey: load("apiKey", ""),
-    sound: load("sound", false)
+    sound: load("sound", true)
   };
   function toast(msg) {
     var el = document.getElementById("toastBox");
@@ -2271,6 +2271,22 @@ html[data-night="1"] .jump-x{background:rgba(58,45,34,.7);border-color:rgba(224,
       });
     } catch (e) {}
   }
+  /* unlock the audio context on the first real gesture so the first tap sounds */
+  var audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = actx || new AC();
+      if (actx.state === "suspended") actx.resume();
+      audioUnlocked = true;
+    } catch (e) {}
+  }
+  ["pointerdown", "touchstart", "keydown", "mousedown"].forEach(function (ev) {
+    document.addEventListener(ev, unlockAudio, { capture: true, passive: true });
+  });
+
   function chime() {
     if (!soundOn()) return;
     try {
@@ -3708,7 +3724,7 @@ html[data-night="1"] .jump-x{background:rgba(58,45,34,.7);border-color:rgba(224,
     return (S.schedule || []).map(function (r, i) {
       return { g: "jumpServices", label: r.title || "", sub: (r.day || "") + " " + (r.time || ""), run: function () {
         var sec = document.getElementById("schedule"); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-        setTimeout(function () { flash(document.querySelectorAll("#scheduleList .s-item")[i]); }, 420);
+        setTimeout(function () { flash(document.querySelectorAll("#scheduleList .ncard")[i]); }, 420);
       } };
     });
   }
@@ -3875,15 +3891,20 @@ html[data-night="1"] .jump-x{background:rgba(58,45,34,.7);border-color:rgba(224,
       return true;
     }
     if ((m = /^h-([a-zA-Z0-9_-]+)$/.exec(h))) {
-      for (var j = 0; j < (D.HOURS || []).length; j++) {
-        if (D.HOURS[j].id === m[1]) {
-          var sec2 = document.getElementById("agpeya"); if (sec2) sec2.scrollIntoView({ block: "start" });
-          setTimeout(function () {
-            var b = document.querySelectorAll("#hoursList .hour")[j];
-            if (b) { if (b.getAttribute("aria-expanded") !== "true") b.click(); b.scrollIntoView({ block: "center" }); }
-          }, 400);
-          return true;
-        }
+      var want = m[1], idx = -1;
+      for (var j = 0; j < (D.HOURS || []).length; j++) if (D.HOURS[j].id === want) idx = j;
+      if (idx > -1) {
+        var sec2 = document.getElementById("agpeya"); if (sec2) sec2.scrollIntoView({ block: "start" });
+        (function again(k) {
+          var b = document.querySelectorAll("#hoursList .hour")[idx];
+          if (b) {
+            if (b.getAttribute("aria-expanded") !== "true") b.click();
+            b.scrollIntoView({ block: "center" });
+            return;
+          }
+          if (k < 30) setTimeout(function () { again(k + 1); }, 120);
+        })(0);
+        return true;
       }
     }
     if ((m = /^y-(.+)$/.exec(h))) {
