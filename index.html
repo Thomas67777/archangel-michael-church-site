@@ -974,9 +974,22 @@ ol,ul{padding:0;list-style:none}
   /* ---------- state ---------- */
   var S = {
     strings: Object.assign({}, D.STRINGS, load("strings", {})),
-    schedule: load("schedule", D.SCHEDULE),
+    schedule: (function () {
+      var rows = load("schedule", D.SCHEDULE);
+      var placeholder = !rows || !rows.length || rows.some(function (r) { return !r.time || r.time === "\u2014"; });
+      if (placeholder) { rows = D.SCHEDULE.slice(); save("schedule", rows); }
+      return rows;
+    })(),
     trips: load("trips", D.TRIPS),
-    hymns: load("hymns", D.HYMNS),
+    hymns: (function () {
+      var list = load("hymns", D.HYMNS) || [];
+      var have = {};
+      list.forEach(function (h) { if (h && h.id) have[h.id] = 1; });
+      var added = false;
+      D.HYMNS.forEach(function (h) { if (h && !have[h.id]) { list.push(h); added = true; } });
+      if (added) save("hymns", list);
+      return list;
+    })(),
     servants: load("servants", D.SERVANTS),
     people: load("people", []),
     me: load("me", null),
