@@ -1,5 +1,5 @@
 /* Archangel Michael church site — offline shell + data cache */
-var VERSION = "amc-v9";
+var VERSION = "amc-v10";
 var SHELL = ["./", "./index.html", "./manifest.json", "./agpeya.json", "./qr.svg",
   "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
