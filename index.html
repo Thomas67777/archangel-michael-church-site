@@ -642,6 +642,46 @@ ol,ul{padding:0;list-style:none}
 .hymn .hbody{color:#2b211a}
 @media (min-width:820px){ .hymn .hbody{font-size:19.5px} }
 
+/* ===== each control answers in its own way (same language, different character) ===== */
+.tb-btn{transition:transform .18s var(--ease),box-shadow .28s var(--ease),background-color .25s,color .25s}
+.tb-btn:active{transform:translateY(1px) scale(.97);box-shadow:0 0 16px rgba(214,150,72,.4)}
+.btn-solid{transition:transform .16s var(--ease),box-shadow .3s var(--ease),filter .25s}
+.btn-solid:active{transform:translateY(2px) scale(.985);box-shadow:0 4px 12px -8px rgba(169,106,46,.8);filter:brightness(.96)}
+.btn-ghost{transition:transform .16s var(--ease),border-color .25s,color .25s,background-color .25s}
+.btn-ghost:active{transform:scale(.97);border-color:var(--accent)}
+.index-row{transition:transform .22s var(--ease),border-color .25s,box-shadow .3s}
+.index-row:active{transform:translateX(-2px) scale(.995)}
+.index-row:active .num{transform:scale(.94)}
+.index-row .num{transition:transform .2s var(--ease)}
+.ncard{transition:transform .2s var(--ease),box-shadow .3s var(--ease),border-color .25s}
+.ncard:active{transform:scale(.99);border-color:var(--accent)}
+.ncard:active .chip-num{transform:scale(.92)}
+.chip-num{transition:transform .2s var(--ease)}
+.tabs button{position:relative;transition:transform .16s var(--ease),background-color .25s,color .25s}
+.tabs button:active{transform:scale(.95)}
+.book{transition:transform .16s var(--ease),border-color .25s,box-shadow .3s,background-color .25s}
+.book:active{transform:scale(.94) rotate(-.6deg)}
+.hymn summary{transition:transform .2s var(--ease),background-color .25s}
+.hymn summary:active{transform:translateY(-1px)}
+.hymn summary .kind{transition:transform .2s var(--ease)}
+.hymn summary:active .kind{transform:scale(.94)}
+.person-row{transition:transform .18s var(--ease),background-color .22s,border-color .25s}
+.person-row:active{transform:scale(.985);background:var(--accent-soft)}
+.tool{transition:transform .16s var(--ease),box-shadow .3s,color .25s,border-color .25s}
+.tool:active{transform:scale(.96)}
+.hub{transition:transform .16s var(--ease),box-shadow .3s}
+.hub:active{transform:scale(.92);box-shadow:0 0 26px rgba(214,150,72,.6)}
+#ownerBody .btn,#ownerBody .icon-btn{transition:transform .16s var(--ease),background-color .25s,border-color .25s,color .25s}
+#ownerBody .btn:active,#ownerBody .icon-btn:active{transform:scale(.96)}
+.owner-tabs button{transition:transform .16s var(--ease),background-color .25s,color .25s,border-color .25s}
+.owner-tabs button:active{transform:scale(.95)}
+#shareBtn:active svg{transform:translateY(-1px)}
+#shareBtn svg,#sndToggle svg{transition:transform .2s var(--ease)}
+#sndToggle:active svg{transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){
+  .tb-btn:active,.btn-solid:active,.btn-ghost:active,.index-row:active,.ncard:active,.tabs button:active,.book:active,.hymn summary:active,.person-row:active,.tool:active,.hub:active,#ownerBody .btn:active,#ownerBody .icon-btn:active,.owner-tabs button:active{transform:none}
+}
+
 </style>
 </head>
 <body>
