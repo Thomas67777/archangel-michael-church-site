@@ -2955,6 +2955,7 @@ html[data-night="1"] .jump-x{background:rgba(58,45,34,.7);border-color:rgba(224,
     if (!best || !txt || !pill) { if (pill) pill.hidden = true; return; }
     pill.hidden = false;
     txt.textContent = best.row.title || "";
+    setTimeout(guard, 60);
     var sub = document.getElementById("nextMassSub");
     if (sub) sub.textContent = (best.row.day || "") + " " + (best.row.time || "");
     paint();
@@ -2975,6 +2976,7 @@ html[data-night="1"] .jump-x{background:rgba(58,45,34,.7);border-color:rgba(224,
         sync();
       }, { threshold: [0, 0.06] }).observe(el);
     };
+    watch(document.querySelector(".hero") || document.getElementById("prayers"), "hero");
     watch(document.getElementById("countdown") || document.getElementById("schedule"), "sched");
     watch(document.getElementById("reader"), "reader");
     watch(document.getElementById("agpeya"), "agpeya");
@@ -2990,6 +2992,49 @@ html[data-night="1"] .jump-x{background:rgba(58,45,34,.7);border-color:rgba(224,
       sfx("tap");
     });
   }
+  /* keep the pill off anything tappable or readable */
+  var guardAt = 0;
+  function pillBand() {
+    var r = pill.getBoundingClientRect();
+    return { top: r.top - 6, bottom: r.bottom + 6 };
+  }
+  function blocked() {
+    var b = pillBand();
+    var tappable = document.querySelectorAll('a,button,input,select,textarea,summary,[role="button"]');
+    for (var i = 0; i < tappable.length; i++) {
+      var el = tappable[i];
+      if (el === pill || pill.contains(el)) continue;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (r.bottom < b.top || r.top > b.bottom) continue;
+      if (el.closest && el.closest(".jump")) continue;
+      return true;
+    }
+    var readable = document.querySelectorAll(".reader-body,.hbody,.hour-panel,.verse p");
+    for (var j = 0; j < readable.length; j++) {
+      var rr = readable[j].getBoundingClientRect();
+      if (!rr.width || !rr.height) continue;
+      if (rr.bottom < b.top || rr.top > b.bottom) continue;
+      return true;
+    }
+    return false;
+  }
+  function guard() {
+    if (!pill || pill.hidden) return;
+    var now = Date.now();
+    if (now - guardAt < 110) return;
+    guardAt = now;
+    if (blocked()) pill.classList.add("hide-while");
+    else if (!pill.classList.contains("force-hide")) pill.classList.remove("hide-while");
+  }
+  var guardTimer = 0;
+  window.addEventListener("scroll", function () {
+    requestAnimationFrame(guard);
+    clearTimeout(guardTimer);
+    guardTimer = setTimeout(guard, 170);
+  }, { passive: true });
+  window.addEventListener("resize", guard, { passive: true });
+
   var KEY = "amc2.night";
   function applyNight(on){
     if (on) document.documentElement.setAttribute("data-night", "1");
@@ -3007,7 +3052,7 @@ html[data-night="1"] .jump-x{background:rgba(58,45,34,.7);border-color:rgba(224,
     try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
     sfx("tap");
   });
-  document.addEventListener("click", function () { setTimeout(compute, 200); }, { passive: true });
+  document.addEventListener("click", function () { setTimeout(compute, 200); setTimeout(guard, 260); }, { passive: true });
 })();
 
   /* ---------- owner panel ---------- */
