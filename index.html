@@ -1161,6 +1161,47 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
 html[data-night="1"] .reader-body .verse-line.is-reading{background:linear-gradient(180deg,rgba(48,38,30,.92),rgba(38,30,24,.85));box-shadow:inset 0 0 0 1px rgba(221,179,119,.2)}
 @media (prefers-reduced-motion:reduce){.reader-body .verse-line{transition:none}}
 
+/* rating card */
+.rate-card{margin-top:14px}
+.rate-top{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.rate-avg{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+.rate-avg b{font-size:34px;line-height:1;color:var(--accent-ink);font-weight:800}
+.rate-of{font-size:13px;color:var(--ink-3)}
+.rate-stars-static{display:flex;gap:3px;margin-bottom:4px}
+.rate-stars{display:flex;gap:6px;margin:6px 0 12px}
+.rate-stars button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink-3);display:grid;place-items:center;transition:transform .18s var(--ease),background-color .2s,border-color .2s,color .2s}
+.rate-stars button[aria-checked="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+@media (hover:hover){.rate-stars button:hover{transform:translateY(-2px)}}
+.rate-q{font-size:14px;color:var(--ink-2);margin:0}
+.rate-note{font-size:13.5px}
+.rate-card textarea{margin-bottom:10px}
+@media (prefers-reduced-motion:no-preference){
+  .rate-card.in .rate-avg b{animation:ratePop .5s cubic-bezier(.2,.8,.2,1) both}
+  .rate-stars-static span{animation:starIn .4s ease both}
+}
+@keyframes ratePop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes starIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+/* glass, not a grey selection box */
+.reader-body .verse-line{border-radius:18px}
+.reader-body .verse-line.is-reading{
+  background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.26) 46%,rgba(255,252,247,.12) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.35),inset 0 0 26px rgba(255,255,255,.4),0 14px 30px -26px rgba(36,28,21,.5);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);
+}
+html[data-night="1"] .reader-body .verse-line.is-reading{
+  background:linear-gradient(180deg,rgba(255,236,205,.13),rgba(255,236,205,.04));
+  box-shadow:inset 0 1px 0 rgba(255,236,205,.25),inset 0 0 26px rgba(255,236,205,.09);
+}
+/* close the verse card under its reference */
+.verse .mini-btn{margin-top:2px}
+/* top bar: solid enough to stay legible where backdrop blur is unsupported */
+.topbar{background:color-mix(in srgb,var(--paper) 94%,transparent)}
+@supports not ((backdrop-filter:blur(6px)) or (-webkit-backdrop-filter:blur(6px))){
+  .topbar{background:color-mix(in srgb,var(--paper) 98%,transparent)}
+}
+
 </style>
 </head>
 <body>
@@ -1542,6 +1583,20 @@ html[data-night="1"] .reader-body .verse-line.is-reading{background:linear-gradi
         <input class="field" id="peopleSearch" type="search" placeholder="دور على اسم…" data-t-placeholder="searchPeople" aria-label="بحث في الأسماء">
         <div class="att-list" id="peopleList"></div>
       </div>
+      <div class="card rate-card" id="rateCard" data-reveal hidden>
+        <div class="rate-top">
+          <div class="rate-avg" id="rateAvg"><b id="rateAvgNum">٠٫٠</b><span class="rate-of">/ ٥</span></div>
+          <div class="rate-meta">
+            <div class="rate-stars-static" id="rateStarsStatic" aria-hidden="true"></div>
+            <p class="tiny" id="rateCount">لسه محدش قيّم</p>
+          </div>
+        </div>
+        <p class="rate-q" data-t="rateQ">قيّم اجتماع النهاردة</p>
+        <div class="rate-stars" id="rateStars" role="radiogroup" aria-label="تقييم الاجتماع"></div>
+        <textarea class="field" id="rateNote" rows="2" placeholder="اقتراحك للاجتماع الجاي (اختياري)" data-t-placeholder="rateNotePh"></textarea>
+        <button class="btn btn-solid btn-sm" id="rateSend" type="button" data-t="rateSend">ابعت التقييم</button>
+        <p class="tiny" id="rateMsg" role="status"></p>
+      </div>
     </div>
   </section>
 
@@ -1704,6 +1759,8 @@ html[data-night="1"] .reader-body .verse-line.is-reading{background:linear-gradi
         <p class="small muted" data-t="regNote">سجل الحضور: كل جمعة لوحدها، بالأسماء والأرقام عندك انت بس.</p>
         <div id="ownerRegister"></div>
         <button class="btn btn-ghost btn-sm" id="regCsv" data-t="regCsv">نزّل السجل</button>
+        <p class="small muted" data-t="rateNoteOwner">تقييمات الاجتماعات والاقتراحات (عندك انت بس).</p>
+        <div id="ownerRatings"></div>
         <textarea class="field" id="dataOut" rows="8" readonly></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-ghost btn-sm" id="copyData" data-t="copyData">انسخ البيانات</button>
@@ -3589,6 +3646,87 @@ html[data-night="1"] .reader-body .verse-line.is-reading{background:linear-gradi
   bind();
   var mo=new MutationObserver(function(){ cur=null; bind(); });
   mo.observe(body,{childList:true});
+})();
+
+/* rating + suggestion card: same Friday window as attendance, local only for now */
+(function(){
+  var card=document.getElementById("rateCard");
+  if(!card) return;
+  var starsBox=document.getElementById("rateStars");
+  var STAR='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.6l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z" fill="currentColor"/></svg>';
+  var pick=0;
+  for(var i=1;i<=5;i++){
+    (function(n){
+      var b=document.createElement("button");
+      b.type="button"; b.setAttribute("role","radio"); b.setAttribute("aria-checked","false");
+      b.setAttribute("aria-label",n+" من ٥"); b.innerHTML=STAR;
+      b.addEventListener("click",function(){pick=n;paint();});
+      starsBox.appendChild(b);
+    })(i);
+  }
+  function paint(){
+    var bs=starsBox.querySelectorAll("button");
+    for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-checked", i<pick?"true":"false");
+  }
+  function ar(s){return String(s).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".charAt(+d);});}
+  function all(){try{return JSON.parse(localStorage.getItem("amc2.ratings")||"[]")||[];}catch(e){return [];}}
+  function key(){return window.__amcAtt?window.__amcAtt.dayKey():"";}
+  function render(){
+    var open=window.__amcAtt?window.__amcAtt.open():false;
+    card.hidden=!open;
+    if(!open) return;
+    var mine=all().filter(function(r){return r.d===key();});
+    var avg=mine.length?mine.reduce(function(a,r){return a+(+r.stars||0);},0)/mine.length:0;
+    var num=document.getElementById("rateAvgNum");
+    num.textContent=ar(avg.toFixed(1));
+    document.getElementById("rateCount").textContent=mine.length?(ar(mine.length)+" قيّموا الاجتماع"):"لسه محدش قيّم";
+    var st=document.getElementById("rateStarsStatic");
+    st.innerHTML="";
+    var full=Math.round(avg);
+    for(var i=0;i<5;i++){
+      var sp=document.createElement("span");
+      sp.style.color=i<full?"var(--accent)":"var(--line-2)";
+      sp.style.animationDelay=(i*60)+"ms";
+      sp.innerHTML=STAR; st.appendChild(sp);
+    }
+    card.classList.add("in");
+  }
+  var send=document.getElementById("rateSend");
+  if(send) send.addEventListener("click",function(){
+    var msg=document.getElementById("rateMsg");
+    if(!pick){msg.textContent="اختار عدد النجوم الأول.";return;}
+    var note=(document.getElementById("rateNote").value||"").trim();
+    var list=all();
+    list.push({d:key(),stars:pick,note:note,t:new Date().toISOString()});
+    try{localStorage.setItem("amc2.ratings",JSON.stringify(list));}catch(e){}
+    pick=0;paint();
+    document.getElementById("rateNote").value="";
+    msg.textContent="شكرًا، تقييمك اتسجل على الجهاز ده.";
+    render();
+  });
+  render();
+  setTimeout(render,320);
+  setInterval(render,30000);
+})();
+
+/* owner: suggestions from the rating card */
+(function(){
+  function ar(s){return String(s).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".charAt(+d);});}
+  window.__amcRenderRatings=function(){
+    var box=document.getElementById("ownerRatings"); if(!box) return;
+    var list=[]; try{list=JSON.parse(localStorage.getItem("amc2.ratings")||"[]")||[];}catch(e){}
+    if(!list.length){box.innerHTML='<p class="tiny muted">لسه مفيش تقييمات.</p>';return;}
+    var by={};
+    list.forEach(function(r){if(r&&r.d)(by[r.d]=by[r.d]||[]).push(r);});
+    box.innerHTML=Object.keys(by).sort().reverse().map(function(d){
+      var rows=by[d], avg=rows.reduce(function(a,r){return a+(+r.stars||0);},0)/rows.length;
+      return '<div class="reg-group"><div class="reg-head"><b>'+d+'</b><span>'+ar(avg.toFixed(1))+' / ٥ · '+ar(rows.length)+' تقييم</span></div>'+
+        rows.filter(function(r){return (r.note||"").trim();}).map(function(r){
+          return '<div class="reg-row"><span>'+String(r.note).replace(/[&<>"]/g,"")+'</span><span>'+ar(r.stars)+'★</span></div>';
+        }).join("")+'</div>';
+    }).join("");
+  };
+  window.__amcRenderRatings();
 })();
 
   /* ---------- owner panel ---------- */
