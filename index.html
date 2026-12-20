@@ -3546,6 +3546,21 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
   window.__amcRenderRegister();
 })();
 
+/* attendance list must be (re)rendered after the gate exists, and again when the window flips */
+(function(){
+  function sync(){
+    try{ if(typeof renderAttendance==="function") renderAttendance(); }catch(e){}
+  }
+  sync();
+  setTimeout(sync,400);
+  var last=null;
+  setInterval(function(){
+    var now=window.__amcAtt?window.__amcAtt.open():null;
+    if(now!==last){last=now;sync();}
+  },30000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)sync();});
+})();
+
   /* ---------- owner panel ---------- */
   var sheet = $("#ownerSheet");
   function openSheet() {
