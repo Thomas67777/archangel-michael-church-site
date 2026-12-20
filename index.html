@@ -989,6 +989,17 @@ html[data-night="1"] .nextmass .nm-l{color:#E8BC86}
   .reader-tools .mini-btn{padding:7px 10px;font-size:12px}
 }
 
+/* night reading: the chrome follows the reader into the dark */
+html[data-night="1"] .topbar{background:rgba(32,25,19,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+html[data-night="1"] .topbar.stuck{background:rgba(26,20,15,.92);border-bottom-color:rgba(224,174,114,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 34px -26px rgba(0,0,0,.9)}
+html[data-night="1"] .brand,html[data-night="1"] .brand span{color:#F2E6D4}
+html[data-night="1"] .brand svg{color:#E0AE72}
+html[data-night="1"] .tb-btn{background:rgba(58,45,34,.72);border-color:rgba(224,174,114,.26);color:#F2E6D4}
+html[data-night="1"] .tb-btn:hover{background:rgba(72,56,42,.85);border-color:rgba(224,174,114,.4)}
+html[data-night="1"] .tb-btn.ask .dot{background:#E0AE72;box-shadow:0 0 0 3px rgba(224,174,114,.2)}
+@media (prefers-reduced-motion:reduce){html[data-night="1"] .topbar{transition:none}}
+
 </style>
 </head>
 <body>
@@ -2884,15 +2895,24 @@ html[data-night="1"] .nextmass .nm-l{color:#E8BC86}
   }
   function paint(){ if (nextAt && left) left.textContent = fmtLeft(nextAt.at - new Date()); }
   if (pill && "IntersectionObserver" in window) {
-    var sched = document.getElementById("countdown") || document.getElementById("schedule");
-    if (sched) {
+    var seen = {};
+    var sync = function () {
+      var hide = false;
+      for (var k in seen) if (seen[k]) hide = true;
+      if (hide) pill.classList.add("hide-while"); else pill.classList.remove("hide-while");
+    };
+    var watch = function (el, key) {
+      if (!el) return;
+      seen[key] = false;
       new IntersectionObserver(function (rows) {
-        for (var i = 0; i < rows.length; i++) {
-          if (rows[i].isIntersecting) pill.classList.add("hide-while");
-          else if (rows[i].intersectionRatio === 0) pill.classList.remove("hide-while");
-        }
-      }, { threshold: [0, 0.25] }).observe(sched);
-    }
+        for (var i = 0; i < rows.length; i++) seen[key] = rows[i].isIntersecting;
+        sync();
+      }, { threshold: [0, 0.06] }).observe(el);
+    };
+    watch(document.getElementById("countdown") || document.getElementById("schedule"), "sched");
+    watch(document.getElementById("reader"), "reader");
+    watch(document.getElementById("agpeya"), "agpeya");
+    watch(document.getElementById("hoursList"), "hours");
   }
   if (pill) {
     compute();
