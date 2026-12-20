@@ -1101,15 +1101,16 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
 
 /* ---- layered hero (sky / building / plaza, cut from the church photo) ---- */
 .hero-layers{position:absolute;inset:0;overflow:hidden}
-.hero-media .hl{position:absolute;left:-8%;top:-8%;width:116%;height:116%;object-fit:cover;display:block;
+.hero-layers .hlbox{position:absolute;inset:-8%;overflow:hidden}
+.hero-media .hl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
   opacity:1;animation:none!important;transform:translate3d(0,0,0);will-change:transform;pointer-events:none}
 .hero-media.in .hl{animation:none!important;transform:translate3d(0,0,0)}
-.hero-media .hl-light{position:absolute;left:-8%;top:-8%;width:116%;height:116%;pointer-events:none;
+.hero-media .hl-light{position:absolute;inset:-8%;pointer-events:none;
   background:linear-gradient(112deg,rgba(255,214,150,0) 34%,rgba(255,206,132,.50) 48%,rgba(255,232,190,.68) 52%,rgba(255,214,150,0) 66%);
   background-size:260% 260%;-webkit-mask-image:url(hero-lightmask.webp);mask-image:url(hero-lightmask.webp);
   -webkit-mask-size:100% 100%;mask-size:100% 100%;mix-blend-mode:overlay;animation:hlTravel 19s ease-in-out infinite}
 @keyframes hlTravel{0%{background-position:120% 0}50%{background-position:-40% 100%}100%{background-position:120% 0}}
-.hero-media .hl-glow{position:absolute;left:-8%;top:-8%;width:116%;height:116%;pointer-events:none;
+.hero-media .hl-glow{position:absolute;inset:-8%;pointer-events:none;
   mix-blend-mode:screen;opacity:.5;-webkit-mask-image:url(hero-winmask.webp);mask-image:url(hero-winmask.webp);
   -webkit-mask-size:100% 100%;mask-size:100% 100%;
   background:radial-gradient(circle at 62% 52%,rgba(255,186,92,.85),rgba(255,140,30,0) 44%)}
@@ -1161,9 +1162,9 @@ html[data-night="1"] .tb-btn:focus-visible,html[data-night="1"] .mini-btn:focus-
           <p class="kicker hero-kicker" data-t="heroKicker">الكنيسة القبطية الأرثوذكسية</p>
           <div class="hero-tilt" id="heroTilt">
             <div class="hero-layers" id="heroLayers">
-              <img class="hl hl-sky" id="hlSky" src="hero-sky.webp" alt="">
-              <img class="hl hl-build" id="hlBuild" src="hero-build.webp" alt="كنيسة الملاك ميخائيل شطانوف">
-              <img class="hl hl-ground" id="hlGround" src="hero-ground.webp" alt="">
+              <div class="hlbox"><img class="hl hl-sky" id="hlSky" src="hero-sky.webp" alt=""></div>
+              <div class="hlbox"><img class="hl hl-build" id="hlBuild" src="hero-build.webp" alt="كنيسة الملاك ميخائيل شطانوف"></div>
+              <div class="hlbox"><img class="hl hl-ground" id="hlGround" src="hero-ground.webp" alt=""></div>
               <span class="hl-light" aria-hidden="true"></span>
               <span class="hl-glow" aria-hidden="true"></span>
               <span class="hl-glint" aria-hidden="true"></span>
