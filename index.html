@@ -1202,6 +1202,19 @@ html[data-night="1"] .reader-body .verse-line.is-reading{
   .topbar{background:color-mix(in srgb,var(--paper) 98%,transparent)}
 }
 
+/* glass band: light on the verse being read, no rectangle */
+.reader-body .verse-line.is-reading{
+  background:radial-gradient(130% 160% at 82% 8%,rgba(255,255,255,.55) 0%,rgba(255,255,255,.22) 38%,rgba(255,255,255,0) 72%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
+  -webkit-mask-image:none;mask-image:none;
+}
+html[data-night="1"] .reader-body .verse-line.is-reading{
+  background:radial-gradient(130% 160% at 82% 8%,rgba(255,236,205,.16) 0%,rgba(255,236,205,.05) 42%,rgba(255,236,205,0) 74%);
+  box-shadow:inset 0 1px 0 rgba(255,236,205,.18);
+}
+.rate-note{resize:none}
+.rate-one{color:var(--accent);display:inline-flex;align-items:center;margin-inline-start:2px;transition:opacity .3s}
+
 </style>
 </head>
 <body>
@@ -1585,15 +1598,14 @@ html[data-night="1"] .reader-body .verse-line.is-reading{
       </div>
       <div class="card rate-card" id="rateCard" data-reveal hidden>
         <div class="rate-top">
-          <div class="rate-avg" id="rateAvg"><b id="rateAvgNum">٠٫٠</b><span class="rate-of">/ ٥</span></div>
+          <div class="rate-avg" id="rateAvg"><b id="rateAvgNum">٠٫٠</b><span class="rate-of">/ ٥</span><span class="rate-one" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 3.6l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z" fill="currentColor"/></svg></span></div>
           <div class="rate-meta">
-            <div class="rate-stars-static" id="rateStarsStatic" aria-hidden="true"></div>
             <p class="tiny" id="rateCount">لسه محدش قيّم</p>
           </div>
         </div>
         <p class="rate-q" data-t="rateQ">قيّم اجتماع النهاردة</p>
         <div class="rate-stars" id="rateStars" role="radiogroup" aria-label="تقييم الاجتماع"></div>
-        <textarea class="field" id="rateNote" rows="2" placeholder="اقتراحك للاجتماع الجاي (اختياري)" data-t-placeholder="rateNotePh"></textarea>
+        <textarea class="field rate-note" id="rateNote" rows="2" placeholder="اقتراحك للاجتماع الجاي (اختياري)" data-t-placeholder="rateNotePh"></textarea>
         <button class="btn btn-solid btn-sm" id="rateSend" type="button" data-t="rateSend">ابعت التقييم</button>
         <p class="tiny" id="rateMsg" role="status"></p>
       </div>
@@ -3639,7 +3651,7 @@ html[data-night="1"] .reader-body .verse-line.is-reading{
         if(cur) cur.classList.remove("is-reading");
         cur=en.target; cur.classList.add("is-reading");
       });
-    },{root:body,rootMargin:"-45% 0px -45% 0px",threshold:0});
+    },{root:body,rootMargin:"-47% 0px -47% 0px",threshold:0});
     var lines=body.querySelectorAll(".verse-line");
     for(var i=0;i<lines.length;i++) io.observe(lines[i]);
   }
@@ -3680,15 +3692,8 @@ html[data-night="1"] .reader-body .verse-line.is-reading{
     var num=document.getElementById("rateAvgNum");
     num.textContent=ar(avg.toFixed(1));
     document.getElementById("rateCount").textContent=mine.length?(ar(mine.length)+" قيّموا الاجتماع"):"لسه محدش قيّم";
-    var st=document.getElementById("rateStarsStatic");
-    st.innerHTML="";
-    var full=Math.round(avg);
-    for(var i=0;i<5;i++){
-      var sp=document.createElement("span");
-      sp.style.color=i<full?"var(--accent)":"var(--line-2)";
-      sp.style.animationDelay=(i*60)+"ms";
-      sp.innerHTML=STAR; st.appendChild(sp);
-    }
+    var one=document.querySelector(".rate-one");
+    if(one) one.style.opacity=mine.length?"1":".28";
     card.classList.add("in");
   }
   var send=document.getElementById("rateSend");
