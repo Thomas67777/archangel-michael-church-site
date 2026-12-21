@@ -5388,14 +5388,50 @@ html[data-night="1"] .qc-s{color:#D9C6AC}
     renderSchedule();
     initChat();
     initBible();
-    renderHours();
-    renderHymns("");
-    renderServants();
-    renderTrips();
-    renderAttendance();
-    drawWheel();
-    initOwner();
-    initMemberTools();
+    /* Everything below the first screen renders after it is painted, one slice per idle
+       callback, so the boot stops being one long task. Any slice that has not run yet is
+       forced if the visitor gets to its section first (see the observer at the end). */
+    var rest = [
+      { id: "agpeya", fn: renderHours },
+      { id: "hymns", fn: function () { renderHymns(""); } },
+      { id: "servants", fn: renderServants },
+      { id: "trips", fn: renderTrips },
+      { id: "attendance", fn: renderAttendance },
+      { id: "wheel", fn: drawWheel },
+      { id: null, fn: initOwner },
+      { id: null, fn: initMemberTools }
+    ];
+    var pending = rest.slice();
+    function flush(id) {
+      var keep = [];
+      pending.forEach(function (item) {
+        if (item.id && item.id === id) { try { item.fn(); } catch (e) {} }
+        else keep.push(item);
+      });
+      pending = keep;
+    }
+    function step() {
+      var item = pending.shift();
+      if (!item) return;
+      try { item.fn(); } catch (e) {}
+      setTimeout(step, 0);
+    }
+    if (window.requestIdleCallback) requestIdleCallback(step, { timeout: 900 });
+    else setTimeout(step, 30);
+    if ("IntersectionObserver" in window) {
+      var soon = new IntersectionObserver(function (rows) {
+        for (var i = 0; i < rows.length; i++) {
+          if (!rows[i].isIntersecting) continue;
+          var id = rows[i].target.id;
+          soon.unobserve(rows[i].target);
+          flush(id);
+        }
+      }, { rootMargin: "600px 0px" });
+      ["agpeya", "hymns", "servants", "trips", "attendance", "wheel"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) soon.observe(el);
+      });
+    }
 
     var media = $("#heroMedia");
     if (media) setTimeout(function () { media.classList.add("in"); }, 80);
