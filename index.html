@@ -3702,6 +3702,8 @@ html[data-night="1"] .qc-s{color:#D9C6AC}
   function runSearch(q) {
     var box = $("#searchResults"), hint = $("#searchHint");
     if (!box) return;
+    /* digits are typed both ways: ٢٣ and 23 have to behave the same */
+    q = toEn(q);
     var query = normalize(q);
     if (query.length < 2) {
       box.innerHTML = "";
