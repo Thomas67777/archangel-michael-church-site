@@ -656,6 +656,15 @@ html.reading .agp-intro p,html.reading .agp-intro .ai-steps li{font-size:15.5px;
   .hero-copy{margin-top:-150px;padding-inline:26px}
   .hero h1{font-size:clamp(56px,6.6vw,96px)}
   .hero .verse{margin:0;position:sticky;top:86px}
+  .hero-in{align-items:stretch}
+  .hero-side{display:flex;flex-direction:column;gap:16px}
+  .side-next{margin-block:auto;display:flex;flex-direction:column;gap:10px;padding:18px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+  .side-next[hidden]{display:none}
+  .side-next .label{font-size:10.5px;font-weight:700;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase}
+  .side-next .hero-chips{margin:0;justify-content:flex-start;flex-direction:column;align-items:stretch;gap:7px}
+  .side-next .hero-chips .chip-glass{justify-content:space-between;white-space:normal}
+  .side-next .hero-loc{margin:2px 0 0;justify-content:flex-start;text-align:start;font-size:12.5px}
   .sec-head{max-width:760px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -1656,6 +1665,9 @@ html[data-night="1"] .qc-s{color:#D9C6AC}
             <button class="mini-btn" id="remindBtn" type="button">ضيفه في التقويم</button>
             <button class="mini-btn" id="verseCardBtn" type="button">صورة الآية</button>
           </div>
+        </div>
+        <div class="side-next" id="sideNext" hidden>
+          <span class="label" data-t="sideNextLabel">الجاي في الكنيسة</span>
         </div>
       </aside>
     </div>
@@ -6040,6 +6052,32 @@ html[data-night="1"] .qc-s{color:#D9C6AC}
     sy = Math.max(-1, Math.min(1, -r.top / Math.max(1, r.height)));
     kick();
   }, { passive: true });
+})();
+
+/* ---- desktop hero rail: next-service chips and the place link sit in the left column ---- */
+(function () {
+  var chips = document.getElementById("heroChips"),
+      loc = document.querySelector(".hero-loc"),
+      side = document.getElementById("sideNext");
+  if (!chips || !loc || !side) return;
+  var chipsHome = chips.parentNode, chipsNext = chips.nextSibling;
+  var locHome = loc.parentNode, locNext = loc.nextSibling;
+  var mq = window.matchMedia ? window.matchMedia("(min-width:920px)") : null;
+  function place() {
+    var wide = mq ? mq.matches : window.innerWidth >= 920;
+    if (wide) {
+      side.hidden = false;
+      if (chips.parentNode !== side) side.appendChild(chips);
+      if (loc.parentNode !== side) side.appendChild(loc);
+    } else {
+      if (chips.parentNode !== chipsHome) chipsHome.insertBefore(chips, chipsNext || null);
+      if (loc.parentNode !== locHome) locHome.insertBefore(loc, locNext || null);
+      side.hidden = true;
+    }
+  }
+  place();
+  if (mq && mq.addEventListener) mq.addEventListener("change", place);
+  else window.addEventListener("resize", place);
 })();
 
 /* ---- hero photo rotation: two composited frames, dissolve + slow drift ---- */
