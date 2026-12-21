@@ -71,7 +71,7 @@ ol,ul{padding:0;list-style:none}
 .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
 .display{font-weight:800;line-height:1.36;letter-spacing:-.018em}
 .display > span{display:inline-block}
-.script{font-family:var(--display-ar);font-weight:600;color:var(--accent);letter-spacing:0;line-height:1.15;text-shadow:0 0 22px rgba(169,106,46,.18)}
+.script{font-family:var(--display-ar);font-weight:600;color:var(--accent-ink);letter-spacing:0;line-height:1.15;text-shadow:0 0 22px rgba(169,106,46,.18)}
 .kicker{
   font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
   color:var(--ink-3);display:flex;align-items:center;gap:10px;
@@ -246,7 +246,7 @@ ol,ul{padding:0;list-style:none}
 .sec-num{
   display:inline-flex;align-items:center;justify-content:center;
   min-width:38px;height:38px;padding-inline:10px;border-radius:11px;
-  background:var(--accent);color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em;
+  background:var(--accent-ink);color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em;
   box-shadow:0 10px 22px -14px rgba(169,106,46,.9);
 }
 .sec-head h2{font-size:clamp(32px,8.6vw,58px)}
@@ -262,7 +262,7 @@ ol,ul{padding:0;list-style:none}
   transition:padding-inline-start .35s var(--ease),background .25s;
 }
 .index-row:hover{padding-inline-start:8px}
-.index-row .num{font-size:11.5px;font-weight:800;color:var(--accent);min-width:24px;letter-spacing:.06em}
+.index-row .num{font-size:11.5px;font-weight:800;color:var(--accent-ink);min-width:24px;letter-spacing:.06em}
 .index-row .name{font-weight:700;font-size:17px;flex:1}
 .index-row .hint{font-size:12px;color:var(--ink-3)}
 .index-row .arrow{color:var(--ink-3);transition:transform .35s var(--ease),color .25s}
@@ -361,7 +361,7 @@ ol,ul{padding:0;list-style:none}
 .reader-foot{display:flex;gap:8px;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line);background:var(--paper-2)}
 
 /* ============ agpeya / hymns ============ */
-.hours{display:grid;gap:10px}
+.hours{display:grid;gap:10px;grid-template-columns:1fr}
 .hour{cursor:pointer}
 .hour .clock{font-size:12.5px;font-weight:800;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:6px 11px;flex:none}
 .hour[aria-expanded="true"]{border-color:var(--line-2);box-shadow:var(--shadow)}
@@ -1245,13 +1245,17 @@ html[data-night="1"] .reader-body .verse-line.is-reading{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 14px 30px -24px rgba(169,106,46,.5);
 }
 
+/* footer site card: keep the small print legible on the dark panel */
+.site-card .qr-s,.site-card .qr-install{color:rgba(246,240,230,.80)}
 /* ---- glass button (servants' whatsapp) ---- */
 .btn-glass{background:color-mix(in srgb,var(--card) 74%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--line-2) 72%,transparent);
   -webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);
   box-shadow:0 10px 24px -20px rgba(36,28,21,.6),inset 0 1px 0 rgba(255,255,255,.6)}
-.wa-btn{display:inline-flex;align-items:center;gap:8px;margin-top:9px;max-width:100%}
+.wa-btn{display:inline-flex;align-items:center;gap:8px;margin-top:9px;max-width:100%;min-width:0}
+.person>div{min-width:0}
+.person{min-width:0}
 .wa-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:400px){.wa-btn{padding:9px 13px;font-size:12.5px}}
+@media (max-width:400px){.wa-btn{padding:9px 13px;font-size:12.5px}.wa-btn span{white-space:normal;line-height:1.35}}
 /* ---- hero photo rotation: two composited frames, dissolve + slow drift ---- */
 .hl-sharp-box .hl-frame{position:absolute;inset:0;opacity:1;transform:scale(1);
   transform-origin:50% 47%;will-change:transform,opacity;backface-visibility:hidden;pointer-events:none}
@@ -1409,6 +1413,11 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
 .verse-remind .tiny{flex:0 0 auto;white-space:nowrap}
 .verse-remind .remind-time{flex:0 0 auto}
 .verse-remind .mini-btn{flex:0 0 auto;white-space:nowrap}
+@media (min-width:920px){
+  .verse-remind{flex-direction:column;align-items:stretch;gap:8px}
+  .verse-remind .tiny{white-space:normal}
+  .verse-remind .remind-time,.verse-remind .mini-btn{width:100%;text-align:center;min-width:0}
+}
 @media (max-width:430px){
   .verse-remind{flex-direction:column;align-items:stretch;gap:8px}
   .verse-remind .tiny{flex:0 0 auto;white-space:normal}
