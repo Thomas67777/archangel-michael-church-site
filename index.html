@@ -1346,6 +1346,37 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
 .syn-names li::before{content:"";position:absolute;inset-inline-start:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .syn-names + .tiny{margin-top:8px}
 
+/* synaxarium card: tighter composition */
+.syn-card{gap:8px}
+.syn-head .kicker{margin-bottom:8px;padding-inline-end:6px}
+.syn-names li{font-size:14.5px;line-height:1.6}
+.syn-more{margin-top:6px}
+.syn-btn{margin-top:6px}
+.syn-note{margin-top:2px;opacity:.62;font-size:11.5px}
+@media (max-width:360px){
+  .syn-head .kicker{display:none}
+  .syn-names li{font-size:13.5px;line-height:1.55}
+  .syn-card{gap:7px}
+}
+
+/* projector: full-screen verse for a screen in the church */
+.proj{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;justify-content:center;gap:26px;
+  padding:clamp(24px,6vw,64px);background:#17110C;color:#F8F0E3;overscroll-behavior:contain}
+.proj[hidden]{display:none}
+.proj-top{position:absolute;inset-block-start:clamp(16px,4vw,34px);inset-inline:clamp(20px,5vw,54px);display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+.proj-ref{font-family:'Amiri',serif;font-size:clamp(16px,2.4vw,24px);color:#E3B173;letter-spacing:0}
+.proj-count{font-size:clamp(12px,1.6vw,16px);color:rgba(248,240,227,.5);font-variant-numeric:tabular-nums}
+.proj-text{font-family:'Amiri',serif;font-size:var(--proj-size,clamp(34px,5.6vw,88px));line-height:1.65;
+  margin:0 auto;max-width:24ch;text-align:center;text-wrap:pretty}
+.proj-tools{position:absolute;inset-block-end:clamp(14px,3vw,30px);inset-inline:clamp(20px,5vw,54px);display:flex;gap:10px;justify-content:center}
+.proj-btn{min-width:52px;height:46px;padding-inline:14px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(248,240,227,.22);background:rgba(248,240,227,.07);color:#F8F0E3;
+  font-size:17px;font-weight:700;line-height:1}
+.proj-btn:active{transform:translateY(1px)}
+.proj-x{margin-inline-start:auto}
+@media (max-width:360px){.proj-text{line-height:1.55}}
+.syn-names li{text-wrap:balance}
+
 </style>
 </head>
 <body>
@@ -1561,11 +1592,25 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
         </div>
         <p class="small muted" id="synDate">—</p>
         <div id="synNames"></div>
-        <p class="small muted syn-note">النص منشور على موقع الأنبا تكلا هيمانوت، وبيتفتح من عندهم زي ما هو.</p>
         <a class="btn btn-ghost syn-btn" id="synLink" href="https://st-takla.org/zJ/index.php/ar-synaxarium?c=&amp;dbl=ar" target="_blank" rel="noopener">افتح سنكسار اليوم</a>
+        <p class="tiny muted syn-note">النص الكامل على موقع الأنبا تكلا</p>
       </div>
     </div>
   </section>
+<div class="proj" id="proj" hidden role="dialog" aria-modal="true" aria-label="وضع البروجيكتور">
+  <div class="proj-top">
+    <span class="proj-ref" id="projRef"></span>
+    <span class="proj-count" id="projCount"></span>
+  </div>
+  <p class="proj-text" id="projText" dir="rtl"></p>
+  <div class="proj-tools">
+    <button type="button" class="proj-btn" id="projPrev" aria-label="الآية السابقة">‹</button>
+    <button type="button" class="proj-btn" id="projSmaller" aria-label="تصغير الخط">A−</button>
+    <button type="button" class="proj-btn" id="projBigger" aria-label="تكبير الخط">A+</button>
+    <button type="button" class="proj-btn" id="projNext" aria-label="الآية التالية">›</button>
+    <button type="button" class="proj-btn proj-x" id="projClose" aria-label="إغلاق">✕</button>
+  </div>
+</div>
 
   <section class="sec" id="bible">
     <div class="wrap">
@@ -1597,6 +1642,10 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
               </button>
               <button class="mini-btn" id="readModeBtn" type="button" aria-pressed="false" aria-label="وضع القراءة">
                 <span class="rm-a">A</span><span>قراءة مريحة</span>
+              </button>
+              <button class="mini-btn" id="projBtn" type="button" aria-label="وضع البروجيكتور">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 20h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span>بروجيكتور</span>
               </button>
               <button class="mini-btn night-btn" type="button" aria-pressed="false" aria-label="قراءة ليلية"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span data-t="nightLabel">ليلي</span></button>
             </div>
@@ -4009,7 +4058,8 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
         if(all&&all.length){
           var show=all.slice(0,3).map(function(t){return "<li>"+t.replace(/[&<>"]/g,"")+"</li>";}).join("");
           var rest=all.length-3;
-          out="<ul class=\"syn-names\">"+show+"</ul>"+(rest>0?"<p class=\"tiny muted\">و"+String(rest).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".charAt(+d);})+" كمان في سنكسار اليوم</p>":"");
+          var word={1:"وواحد",2:"واتنين",3:"وتلاتة"}[rest]||("و"+String(rest).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".charAt(+d);}));
+          out="<ul class=\"syn-names\">"+show+"</ul>"+(rest>0?"<p class=\"tiny muted syn-more\">"+word+" كمان في سنكسار اليوم</p>":"");
         }
       }catch(e){}
       namesEl.innerHTML=out;
@@ -4017,6 +4067,74 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
   }
   build();
   document.addEventListener("visibilitychange",build);
+})();
+
+/* projector mode: the open chapter, one verse at a time, for a screen in the church */
+(function(){
+  var open=document.getElementById("projBtn");
+  var box=document.getElementById("proj");
+  if(!open||!box) return;
+  var textEl=document.getElementById("projText"), refEl=document.getElementById("projRef"), cntEl=document.getElementById("projCount");
+  var verses=[], i=0, lastFocus=null;
+  function collect(){
+    var lines=document.querySelectorAll("#readerBody .verse-line");
+    verses=[].map.call(lines,function(l){
+      var spans=l.querySelectorAll("span");
+      var n=spans.length?spans[0].textContent.trim():"";
+      var t=spans.length?spans[spans.length-1].textContent.trim():l.textContent.trim();
+      return {n:n,t:t};
+    });
+  }
+  function title(){
+    var t=document.getElementById("readerTitle");
+    return t?t.textContent.trim():"";
+  }
+  function paint(){
+    if(!verses.length) return;
+    i=Math.max(0,Math.min(verses.length-1,i));
+    textEl.textContent=verses[i].t;
+    refEl.textContent=title()+(verses[i].n?" "+verses[i].n:"");
+    cntEl.textContent=(i+1)+" / "+verses.length;
+  }
+  function size(delta){
+    var cur=parseFloat(getComputedStyle(box).getPropertyValue("--proj-size"))||0;
+    if(!cur){ cur=Math.min(window.innerWidth*0.052,64); }
+    cur=Math.max(20,Math.min(120,cur+delta));
+    box.style.setProperty("--proj-size",cur+"px");
+    try{localStorage.setItem("amc2.projSize",String(cur));}catch(e){}
+  }
+  function show(){
+    collect();
+    if(!verses.length){ return; }
+    try{var s=parseFloat(localStorage.getItem("amc2.projSize"));if(s>0)box.style.setProperty("--proj-size",s+"px");}catch(e){}
+    lastFocus=document.activeElement;
+    box.hidden=false;
+    document.documentElement.style.overflow="hidden";
+    i=0; paint();
+    if(box.requestFullscreen){ box.requestFullscreen().catch(function(){}); }
+    document.getElementById("projNext").focus();
+  }
+  function hide(){
+    box.hidden=true;
+    document.documentElement.style.overflow="";
+    if(document.fullscreenElement&&document.exitFullscreen){ document.exitFullscreen().catch(function(){}); }
+    if(lastFocus&&lastFocus.focus) lastFocus.focus();
+  }
+  open.addEventListener("click",show);
+  document.getElementById("projClose").addEventListener("click",hide);
+  document.getElementById("projNext").addEventListener("click",function(){i++;paint();});
+  document.getElementById("projPrev").addEventListener("click",function(){i--;paint();});
+  document.getElementById("projBigger").addEventListener("click",function(){size(4);});
+  document.getElementById("projSmaller").addEventListener("click",function(){size(-4);});
+  document.addEventListener("keydown",function(e){
+    if(box.hidden) return;
+    if(e.key==="Escape"){ hide(); }
+    else if(e.key==="ArrowLeft"||e.key==="ArrowDown"){ e.preventDefault(); i++; paint(); }
+    else if(e.key==="ArrowRight"||e.key==="ArrowUp"){ e.preventDefault(); i--; paint(); }
+    else if(e.key==="+"||e.key==="="){ size(4); }
+    else if(e.key==="-"){ size(-4); }
+  });
+  box.addEventListener("click",function(e){ if(e.target===box) hide(); });
 })();
 
   /* ---------- owner panel ---------- */
