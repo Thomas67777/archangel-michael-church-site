@@ -1378,9 +1378,21 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
 .syn-names li{text-wrap:balance}
 
 /* morning verse reminder: a daily calendar entry, no server involved */
-.verse-remind{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.verse-remind{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin-top:12px}
+.verse-remind .tiny{flex:0 0 auto;white-space:nowrap}
+.verse-remind .remind-time{flex:0 0 auto}
+.verse-remind .mini-btn{flex:0 0 auto;white-space:nowrap}
+@media (max-width:380px){
+  .verse-remind{flex-wrap:wrap;gap:8px}
+  .verse-remind .tiny{flex:1 0 100%}
+  .verse-remind .remind-time,.verse-remind .mini-btn{flex:1 1 0;min-width:0}
+}
 .remind-time{width:auto;min-width:104px;padding:7px 10px;font-size:13px;border-radius:10px}
 .verse-remind .mini-btn{padding:7px 11px;font-size:12.5px}
+
+/* keep the last card clear of the floating next-service pill */
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.att-privacy{margin:0 0 10px;line-height:1.6}
 
 </style>
 </head>
@@ -1475,7 +1487,8 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
           <div class="verse-remind">
             <label class="tiny muted" for="remindTime">تذكير بآية الصباح</label>
             <input class="field remind-time" type="time" id="remindTime" value="07:00" aria-label="وقت تذكير آية الصباح">
-            <button class="mini-btn" id="remindBtn" type="button">أضف للتقويم</button>
+            <button class="mini-btn" id="remindBtn" type="button">ضيفه في التقويم</button>
+            <button class="mini-btn" id="verseCardBtn" type="button">صورة الآية</button>
           </div>
         </div>
       </aside>
@@ -1778,6 +1791,7 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
           <p class="cn-sub"><span data-t="attClosedSub">الحضور ده لاجتماع الشباب بس، مش للقداسات.</span></p>
           <p class="cn-next"><span data-t="attClosedNext">بيفتح</span> <b id="attClosedNext"></b></p>
         </div>
+        <p class="tiny muted att-privacy" id="attPrivacy">اسمك هيظهر للحاضرين الجمعة دي بس، من غير رقم تليفون.</p>
         <div id="signForm" class="grid-2">
           <div>
             <label class="label-sm" for="inName" data-t="nameLabel">الاسم</label>
@@ -2850,6 +2864,9 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
         var reg = S.checkins || (S.checkins = []);
         var dup = reg.filter(function (r) { return r.d === key && r.p === phone; })[0];
         if (!dup) reg.push({ d: key, n: name, p: phone, t: new Date().toISOString() });
+        var keep = {};
+        reg.map(function (r) { return r.d; }).sort().reverse().slice(0, 8).forEach(function (d) { keep[d] = 1; });
+        reg = reg.filter(function (r) { return keep[r.d]; });
         save("checkins", reg);
         S.me = { name: name, phone: phone };
         save("people", S.people);
@@ -2899,7 +2916,10 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
   /* ---------- wheel ---------- */
   var wheelAngle = 0, spinning = false;
   function wheelNames() {
-    var pool = S.people.slice();
+    // only this Friday's check-ins, never a name from an earlier week
+    var key = window.__amcAtt ? window.__amcAtt.dayKey() : "";
+    var today = (S.checkins || []).filter(function (r) { return r.d === key; });
+    var pool = today.map(function (r) { return { id: r.p || r.n, name: r.n }; });
     if ($("#excludeWinners") && $("#excludeWinners").checked) {
       var won = {};
       S.winners.forEach(function (w) { won[w.id] = 1; });
@@ -3814,8 +3834,13 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
     reg.forEach(function(r){ if(!r||!r.d) return; (by[r.d]=by[r.d]||[]).push(r); });
     return Object.keys(by).sort().reverse().map(function(d){return {d:d,rows:by[d].sort(function(a,b){return (a.t||"").localeCompare(b.t||"");})};});
   }
+  function ownerUnlocked(){
+    var b=document.getElementById("ownerBody");
+    return !!(b && b.getAttribute("data-unlocked")==="1");
+  }
   window.__amcRenderRegister=function(){
     var box=document.getElementById("ownerRegister"); if(!box) return;
+    if(!ownerUnlocked()){ box.innerHTML=''; return; }
     var g=groups();
     if(!g.length){box.innerHTML='<p class="tiny muted">لسه مفيش حضور متسجل.</p>';return;}
     box.innerHTML=g.map(function(grp){
@@ -4183,8 +4208,60 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
       document.body.appendChild(a); a.click();
       setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
     }catch(e){}
-    btn.textContent="اتضاف في التقويم";
-    setTimeout(function(){btn.textContent="أضف للتقويم";},2600);
+    btn.textContent="ضيفناه في تقويمك";
+    setTimeout(function(){btn.textContent="ضيفه في التقويم";},2600);
+  });
+})();
+
+/* verse card: draw today's verse onto an image the visitor can share */
+(function(){
+  var btn=document.getElementById("verseCardBtn");
+  if(!btn) return;
+  function wrap(ctx,text,maxW){
+    var words=text.split(/\s+/), lines=[], line="";
+    for(var i=0;i<words.length;i++){
+      var t=line?line+" "+words[i]:words[i];
+      if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=words[i];}
+      else line=t;
+    }
+    if(line) lines.push(line);
+    return lines;
+  }
+  btn.addEventListener("click",function(){
+    var v=document.getElementById("verseText"), r=document.getElementById("verseRef");
+    var text=v?v.textContent.trim():""; var ref=r?r.textContent.trim():"";
+    if(!text) return;
+    var W=1080,H=1350, pad=110;
+    var c=document.createElement("canvas"); c.width=W; c.height=H;
+    var x=c.getContext("2d");
+    x.fillStyle="#F6F0E6"; x.fillRect(0,0,W,H);
+    var g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,"rgba(169,106,46,.10)"); g.addColorStop(1,"rgba(169,106,46,0)");
+    x.fillStyle=g; x.fillRect(0,0,W,H);
+    x.strokeStyle="rgba(169,106,46,.35)"; x.lineWidth=3; x.strokeRect(pad*0.55,pad*0.55,W-pad*1.1,H-pad*1.1);
+    x.direction="rtl"; x.textAlign="right"; x.textBaseline="alphabetic";
+    var size=62, lines=[];
+    do{
+      x.font=size+"px Amiri, serif";
+      lines=wrap(x,text,W-pad*2);
+      if(lines.length*size*1.7 <= H*0.5) break;
+      size-=4;
+    }while(size>30);
+    var lh=size*1.7, blockH=lines.length*lh;
+    var startY=(H-blockH)/2 - 40;
+    x.fillStyle="#241C15";
+    for(var i=0;i<lines.length;i++){ x.fillText(lines[i], W-pad, startY+i*lh); }
+    x.font="40px Amiri, serif"; x.fillStyle="#A96A2E";
+    if(ref) x.fillText(ref, W-pad, startY+blockH+70);
+    x.font="30px Cairo, sans-serif"; x.fillStyle="rgba(36,28,21,.6)";
+    x.fillText("كنيسة الملاك ميخائيل — شطانوف", W-pad, H-pad-10);
+    try{
+      var a=document.createElement("a");
+      a.href=c.toDataURL("image/png"); a.download="verse-card.png";
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){a.remove();},1200);
+      btn.textContent="اتنزلت الصورة";
+      setTimeout(function(){btn.textContent="صورة الآية";},2400);
+    }catch(e){}
   });
 })();
 
@@ -4769,7 +4846,7 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
   function cdDigits(n, pad) {
     var s = String(Math.max(0, n));
     while (pad && s.length < pad) s = "0" + s;
-    return s;
+    return s.replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); });
   }
   function startCountdown() {
     var tiles = $("#clockTiles"), liveBox = $("#clockLive"), sub = $("#clockLiveSub");
