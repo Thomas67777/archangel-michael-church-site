@@ -1382,12 +1382,14 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
 .verse-remind .tiny{flex:0 0 auto;white-space:nowrap}
 .verse-remind .remind-time{flex:0 0 auto}
 .verse-remind .mini-btn{flex:0 0 auto;white-space:nowrap}
-@media (max-width:380px){
-  .verse-remind{flex-wrap:wrap;gap:8px}
-  .verse-remind .tiny{flex:1 0 100%}
-  .verse-remind .remind-time,.verse-remind .mini-btn{flex:1 1 0;min-width:0}
+@media (max-width:430px){
+  .verse-remind{flex-direction:column;align-items:stretch;gap:8px}
+  .verse-remind .tiny{flex:0 0 auto;white-space:normal}
+  .verse-remind .remind-time,.verse-remind .mini-btn{flex:0 0 auto;width:100%;text-align:center}
+  .verse-remind .remind-time{min-width:0}
 }
-.remind-time{width:auto;min-width:104px;padding:7px 10px;font-size:13px;border-radius:10px}
+.remind-time{width:auto;min-width:104px;padding:7px 10px;font-size:13px;border-radius:10px;cursor:pointer;font-family:inherit;background:var(--card,#fff);color:inherit;border:1px solid rgba(0,0,0,.14)}
+.remind-time-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 .verse-remind .mini-btn{padding:7px 11px;font-size:12.5px}
 
 /* keep the last card clear of the floating next-service pill */
@@ -1486,7 +1488,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
           </button>
           <div class="verse-remind">
             <label class="tiny muted" for="remindTime">تذكير بآية الصباح</label>
-            <input class="field remind-time" type="time" id="remindTime" value="07:00" aria-label="وقت تذكير آية الصباح">
+            <button class="field remind-time" type="button" id="remindTimeBtn" aria-label="وقت تذكير آية الصباح">٧:٠٠ ص</button>
+            <input type="time" id="remindTime" value="07:00" class="remind-time-hidden" tabindex="-1" aria-hidden="true">
             <button class="mini-btn" id="remindBtn" type="button">ضيفه في التقويم</button>
             <button class="mini-btn" id="verseCardBtn" type="button">صورة الآية</button>
           </div>
@@ -4176,9 +4179,23 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
 /* morning verse reminder: adds a daily entry to the visitor's own calendar */
 (function(){
-  var btn=document.getElementById("remindBtn"), inp=document.getElementById("remindTime");
+  var btn=document.getElementById("remindBtn"), inp=document.getElementById("remindTime"), tbtn=document.getElementById("remindTimeBtn");
   if(!btn||!inp) return;
   try{var saved=localStorage.getItem("amc2.remindTime"); if(saved) inp.value=saved;}catch(e){}
+  function arDigits(x){return String(x).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});}
+  function fmtTime(v){
+    var hm=(v||"07:00").split(":"); var h=+hm[0]; var mi=+hm[1]||0;
+    var suffix=(h<12?"ص":"م"); var h12=h%12; if(h12===0) h12=12;
+    return arDigits(h12)+":"+arDigits(mi<10?"0"+mi:mi)+" "+suffix;
+  }
+  if(tbtn){
+    tbtn.textContent=fmtTime(inp.value);
+    tbtn.addEventListener("click",function(){
+      try{ if(inp.showPicker) inp.showPicker(); else inp.click(); }catch(e){ try{inp.click();}catch(e2){} }
+    });
+    inp.addEventListener("change",function(){ tbtn.textContent=fmtTime(inp.value); });
+    inp.addEventListener("input",function(){ tbtn.textContent=fmtTime(inp.value); });
+  }
   function pad(n){return (n<10?"0":"")+n;}
   function stamp(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";}
   function ics(){
