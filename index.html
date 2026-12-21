@@ -1377,6 +1377,11 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
 @media (max-width:360px){.proj-text{line-height:1.55}}
 .syn-names li{text-wrap:balance}
 
+/* morning verse reminder: a daily calendar entry, no server involved */
+.verse-remind{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.remind-time{width:auto;min-width:104px;padding:7px 10px;font-size:13px;border-radius:10px}
+.verse-remind .mini-btn{padding:7px 11px;font-size:12.5px}
+
 </style>
 </head>
 <body>
@@ -1467,6 +1472,11 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
             <span>شارك</span>
           </button>
+          <div class="verse-remind">
+            <label class="tiny muted" for="remindTime">تذكير بآية الصباح</label>
+            <input class="field remind-time" type="time" id="remindTime" value="07:00" aria-label="وقت تذكير آية الصباح">
+            <button class="mini-btn" id="remindBtn" type="button">أضف للتقويم</button>
+          </div>
         </div>
       </aside>
     </div>
@@ -4137,6 +4147,45 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
     else if(e.key==="-"){ size(-4); }
   });
   box.addEventListener("click",function(e){ if(e.target===box) hide(); });
+})();
+
+/* morning verse reminder: adds a daily entry to the visitor's own calendar */
+(function(){
+  var btn=document.getElementById("remindBtn"), inp=document.getElementById("remindTime");
+  if(!btn||!inp) return;
+  try{var saved=localStorage.getItem("amc2.remindTime"); if(saved) inp.value=saved;}catch(e){}
+  function pad(n){return (n<10?"0":"")+n;}
+  function stamp(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";}
+  function ics(){
+    var hm=(inp.value||"07:00").split(":");
+    var h=+hm[0]||7, mi=+hm[1]||0;
+    var now=new Date();
+    var start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,mi,0,0);
+    if(start.getTime()<now.getTime()) start=new Date(start.getTime()+86400000);
+    var end=new Date(start.getTime()+10*60000);
+    var url=location.origin+location.pathname;
+    return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Archangel Michael Church//verse//AR","CALSCALE:GREGORIAN",
+      "BEGIN:VEVENT","UID:morning-verse@archangel-michael-church-site",
+      "DTSTAMP:"+stamp(new Date()),
+      "DTSTART:"+stamp(start),"DTEND:"+stamp(end),"RRULE:FREQ=DAILY",
+      "SUMMARY:آية الصباح — كنيسة الملاك ميخائيل شطانوف",
+      "DESCRIPTION:افتح الموقع واقرأ آية اليوم: "+url,
+      "URL:"+url,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  }
+  btn.addEventListener("click",function(){
+    var text=ics();
+    window.__amcLastIcs=text;
+    try{localStorage.setItem("amc2.remindTime",inp.value||"07:00");}catch(e){}
+    try{
+      var blob=new Blob([text],{type:"text/calendar;charset=utf-8"});
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob); a.download="morning-verse.ics";
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+    }catch(e){}
+    btn.textContent="اتضاف في التقويم";
+    setTimeout(function(){btn.textContent="أضف للتقويم";},2600);
+  });
 })();
 
   /* ---------- owner panel ---------- */
