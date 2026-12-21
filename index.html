@@ -2486,7 +2486,8 @@ html[data-night="1"] .verse-line.is-hit{background:rgba(224,174,114,.18);box-sha
     grid.innerHTML = data.books.map(function (b, i) {
       if (!!b.nt !== bibleState.nt) return "";
       var on = bibleState.book === i ? ' aria-current="true"' : "";
-      return '<button class="book" data-book="' + i + '"' + on + '><b>' + esc(b.name) + "</b><span>" + b.chapters + " " + esc(t("chaptersWord")) + "</span></button>";
+      var chn = String(b.chapters).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); });
+      return '<button class="book" data-book="' + i + '"' + on + '><b>' + esc(b.name) + "</b><span>" + chn + " " + esc(t("chaptersWord")) + "</span></button>";
     }).join("");
     $$("#bookGrid .book").forEach(function (el) {
       el.addEventListener("click", function () { selectBook(parseInt(el.getAttribute("data-book"), 10)); });
@@ -2711,7 +2712,7 @@ html[data-night="1"] .verse-line.is-hit{background:rgba(224,174,114,.18);box-sha
       var n = g === "all" ? all.length : all.filter(function (h) { return (h.group || "songs") === g; }).length;
       if (!n) return "";
       return '<button type="button" role="tab" class="hymn-tab" data-hgroup="' + g + '" aria-selected="' +
-        (hymnGroup === g ? "true" : "false") + '">' + esc(t(HYM_LABEL[g])) + '<span class="n">' + n + "</span></button>";
+        (hymnGroup === g ? "true" : "false") + '">' + esc(t(HYM_LABEL[g])) + '<span class="n">' + String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); }) + "</span></button>";
     }).join("");
   }
   function renderHymns(filter) {
