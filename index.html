@@ -1232,6 +1232,13 @@ html[data-night="1"] .reader-body .verse-line.is-reading{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 14px 30px -24px rgba(169,106,46,.5);
 }
 
+/* ---- hero photo rotation: two composited frames, dissolve + slow drift ---- */
+.hl-sharp-box .hl-frame{position:absolute;inset:0;opacity:1;transform:scale(1);
+  transform-origin:50% 47%;will-change:transform,opacity;backface-visibility:hidden;pointer-events:none}
+.hl-sharp-box .hl-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (prefers-reduced-motion:reduce){
+  .hl-sharp-box .hl-frame{transition:none!important;transform:none!important}
+}
 /* seasonal backdrop behind the sharp sanctuary */
 .hlbox.hl-sharp-box{animation:breathe 9s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.hlbox.hl-sharp-box{animation:none}}
@@ -1584,7 +1591,7 @@ html[data-night="1"] .qc-s{color:#D9C6AC}
           <div class="hero-tilt" id="heroTilt">
             <div class="hero-layers" id="heroLayers">
               <div class="hlbox"><img class="hl hl-back" id="hlBack" src="hero-backdrop.webp" alt=""></div>
-              <div class="hlbox hl-sharp-box"><img class="hl hl-sharp" id="hlSharp" src="hero-sharp.webp" alt="كنيسة الملاك ميخائيل شطانوف"></div>
+              <div class="hlbox hl-sharp-box"><div class="hl-frame" id="hlFA"><img class="hl hl-sharp" id="hlSharp" src="hero-a-900.webp" srcset="hero-a-480.webp 480w, hero-a-900.webp 900w" sizes="(max-width:760px) 100vw, 640px" fetchpriority="high" alt="كنيسة الملاك ميخائيل شطانوف"></div><div class="hl-frame" id="hlFB"><img class="hl hl-sharp" id="hlRot" alt="" aria-hidden="true" decoding="async"></div></div>
               <div class="hlbox hl-fxbox">
                 <span class="hl-light" aria-hidden="true"></span>
                 <span class="hl-glow" aria-hidden="true"></span>
@@ -6033,6 +6040,123 @@ html[data-night="1"] .qc-s{color:#D9C6AC}
     sy = Math.max(-1, Math.min(1, -r.top / Math.max(1, r.height)));
     kick();
   }, { passive: true });
+})();
+
+/* ---- hero photo rotation: two composited frames, dissolve + slow drift ---- */
+(function () {
+  var A = document.getElementById("hlFA"), B = document.getElementById("hlFB"),
+      iA = document.getElementById("hlSharp"), iB = document.getElementById("hlRot");
+  if (!A || !B || !iA || !iB) return;
+
+  var V = {
+    a: [[480, "hero-a-480.webp"], [900, "hero-a-900.webp"]],
+    b: [[480, "hero-b-480.webp"], [900, "hero-b-900.webp"]],
+    c: [[640, "hero-c-640.webp"], [1200, "hero-c-1200.webp"]],
+    d: [[640, "hero-d-640.webp"], [1200, "hero-d-1200.webp"]],
+    e: [[640, "hero-e-640.webp"], [1200, "hero-e-1200.webp"]]
+  };
+  var FRAMES = ["a", "b", "c", "d", "e"], SEASONAL = { e: "nativity" };
+  var SIZES = "(max-width:760px) 100vw, 640px";
+  var FADE = 1150, DRIFT = 7400, HOLD = 7000;
+  var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || {};
+
+  function slow() {
+    if (conn.saveData) return true;
+    var t = conn.effectiveType || "";
+    return t === "slow-2g" || t === "2g" || t === "3g";
+  }
+  function pool() {
+    var s = document.documentElement.getAttribute("data-season");
+    return FRAMES.filter(function (k) { return !SEASONAL[k] || SEASONAL[k] === s; });
+  }
+  function ss(k) { var v = V[k]; return v[0][1] + " " + v[0][0] + "w, " + v[1][1] + " " + v[1][0] + "w"; }
+  function set(img, k) { img.sizes = SIZES; img.srcset = ss(k); img.src = V[k][1][1]; }
+  var WARM = {};
+  function warm(k) {
+    if (WARM[k]) return;
+    var i = new Image();
+    i.sizes = SIZES; i.srcset = ss(k); i.src = V[k][1][1];
+    WARM[k] = i;
+    if (i.decode) i.decode().then(function () {}, function () {});
+  }
+  function ready(img, cb) {
+    var done = false;
+    function go() { if (!done) { done = true; cb(); } }
+    if (img.decode) img.decode().then(go, go);
+    else if (img.complete && img.naturalWidth) go();
+    else img.addEventListener("load", go, { once: true });
+    setTimeout(go, 6000);
+  }
+  function flat(f) { f.style.transition = "none"; f.style.transform = "scale(1)"; }
+  function drift(f) {
+    void f.offsetWidth;
+    f.style.transition = "transform " + DRIFT + "ms linear";
+    f.style.transform = "scale(1.045)";
+  }
+
+  var cur = "a", front = "A", timer = 0, busy = false, started = false;
+
+  B.style.transition = "none";
+  B.style.opacity = "0";
+  flat(B);
+
+  function nextKey() {
+    var p = pool();
+    if (p.length < 2) return null;
+    var i = p.indexOf(cur);
+    if (i < 0) i = 0;
+    return p[(i + 1) % p.length];
+  }
+  function step() {
+    if (busy || document.hidden) return;
+    var k = nextKey();
+    if (!k) return;
+    busy = true;
+    if (front === "A") {
+      flat(B);
+      set(iB, k);
+      ready(iB, function () {
+        drift(B);
+        B.style.transition = "opacity " + FADE + "ms linear";
+        B.style.opacity = "1";
+        front = "B"; cur = k; busy = false;
+        var n = nextKey(); if (n) warm(n);
+      });
+    } else {
+      flat(A);
+      set(iA, k);
+      ready(iA, function () {
+        drift(A);
+        B.style.transition = "opacity " + FADE + "ms linear";
+        B.style.opacity = "0";
+        front = "A"; cur = k; busy = false;
+        var n = nextKey(); if (n) warm(n);
+      });
+    }
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = 0; } started = false; }
+  function start() {
+    if (started || (reduce && reduce.matches) || slow()) return;
+    started = true;
+    drift(A);
+    var n = nextKey(); if (n) warm(n);
+    timer = setInterval(step, HOLD);
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
+  if (reduce && reduce.addEventListener) reduce.addEventListener("change", function () { if (reduce.matches) stop(); else start(); });
+  window.addEventListener("load", function () { setTimeout(start, 1500); }, { once: true });
+
+  window.__amcRot = {
+    pool: pool, cur: function () { return cur; }, next: nextKey, step: step,
+    started: function () { return started; }, slow: slow, front: function () { return front; },
+    frames: function () {
+      return {
+        A: { src: (iA.currentSrc || "").split("/").pop(), op: getComputedStyle(A).opacity, tr: getComputedStyle(A).transform },
+        B: { src: (iB.currentSrc || "").split("/").pop(), op: getComputedStyle(B).opacity, tr: getComputedStyle(B).transform }
+      };
+    }
+  };
 })();
 
 </script>
