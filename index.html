@@ -1464,6 +1464,11 @@ html[data-night="1"] .plan-bar{background:rgba(255,255,255,.14)}
 .verse-line.is-hit{background:rgba(169,106,46,.15);box-shadow:inset 0 0 0 1px rgba(169,106,46,.42);border-radius:14px}
 html[data-night="1"] .verse-line.is-hit{background:rgba(224,174,114,.18);box-shadow:inset 0 0 0 1px rgba(224,174,114,.45)}
 
+/* smoothness: keep the effect, cut the cost */
+.hl-beam,.hl-mote{will-change:transform,opacity;transform:translateZ(0)}
+/* content-visibility dropped: it mis-measures anchor landings (#bible, jump menu, search) */
+@media (prefers-reduced-motion:reduce){.hl-beam,.hl-mote{will-change:auto}}
+
 </style>
 </head>
 <body>
@@ -3597,6 +3602,7 @@ html[data-night="1"] .verse-line.is-hit{background:rgba(224,174,114,.18);box-sha
         hymnHits.push({ kind: "hymn", title: h.title, sub: (h.kind || "") + (h.source ? " · " + h.source : ""), go: "#hymns", id: h.id });
       }
     });
+    if (!AGPEYA && typeof ensureAgpeya === "function") { ensureAgpeya(function () { runSearch(q); }); }
     if (AGPEYA && AGPEYA.hours) {
       AGPEYA_KEYS.forEach(function (k, i) {
         var hour = AGPEYA.hours[k];
@@ -3674,7 +3680,18 @@ html[data-night="1"] .verse-line.is-hit{background:rgba(224,174,114,.18);box-sha
       }
       searchTimer = setTimeout(function () { runSearch(q); }, 220);
     });
-    ensureAgpeya(function () {});
+    /* load the Agpeya text only when it is about to be seen, not on every visit */
+    var agp = document.getElementById("agpeya");
+    if (agp && "IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (rows) {
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].isIntersecting) { io.disconnect(); ensureAgpeya(function () {}); return; }
+        }
+      }, { rootMargin: "600px 0px" });
+      io.observe(agp);
+    } else {
+      ensureAgpeya(function () {});
+    }
   }
 
   function initMemberTools() {
