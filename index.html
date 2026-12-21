@@ -3237,23 +3237,29 @@ html[data-night="1"] .ic-s{color:#D9C6AC}
       for (var i = 0; i < els.length; i++) if (!els[i].classList.contains("lit")) io.observe(els[i]);
     };
     attach();
-    ["click", "input", "change"].forEach(function (ev) {
-      document.addEventListener(ev, function () { setTimeout(attach, 80); }, { passive: true });
+    var attachT = 0;
+    ["click", "change"].forEach(function (ev) {
+      document.addEventListener(ev, function () {
+        clearTimeout(attachT); attachT = setTimeout(attach, 120);
+      }, { passive: true });
     });
   }
   if (reduce) return;
 
-  var raf = 0;
+  var raf = 0, cachedMax = 0, lastP = -1;
   function paint() {
     raf = 0;
-    var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    var p = Math.min(1, Math.max(0, (window.pageYOffset || 0) / max));
-    root.style.setProperty("--lp", p.toFixed(3));
-    lf.style.setProperty("--ly", (p * 40 - 8).toFixed(1) + "vmax");
+    if (!cachedMax) cachedMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var p = Math.min(1, Math.max(0, (window.pageYOffset || 0) / cachedMax));
+    var q = Math.round(p * 200) / 200;               // repaint only when the value really moves
+    if (q === lastP) return;
+    lastP = q;
+    root.style.setProperty("--lp", q.toFixed(3));
+    lf.style.setProperty("--ly", (q * 40 - 8).toFixed(1) + "vmax");
   }
   function onScroll() { if (!raf) raf = requestAnimationFrame(paint); }
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
+  window.addEventListener("resize", function () { cachedMax = 0; onScroll(); }, { passive: true });
   paint();
 
   if (window.matchMedia && window.matchMedia("(pointer:fine)").matches) {
@@ -3929,9 +3935,8 @@ html[data-night="1"] .ic-s{color:#D9C6AC}
     guard();
   }
   window.addEventListener("scroll", function () {
-    moving = true;
-    pill.classList.add("hide-while");
     clearTimeout(settleTimer);
+    if (!moving) { moving = true; pill.classList.add("hide-while"); }
     clearTimeout(guardTimer);
     settleTimer = setTimeout(function () {
       moving = false;
@@ -5347,23 +5352,31 @@ html[data-night="1"] .ic-s{color:#D9C6AC}
       heroMedia.addEventListener("pointerup", release, { passive: true });
       heroMedia.addEventListener("pointercancel", release, { passive: true });
       heroMedia.addEventListener("pointerleave", function () { if (!holding) release(); }, { passive: true });
-      // deeper scroll parallax on the same layer
-      var sraf = 0;
+      // deeper scroll parallax on the same layer: nothing to do once the hero is gone,
+      // and no will-change churn per frame (that forced a style recalc on every scroll tick)
+      var sraf = 0, lastShift = 0;
       window.addEventListener("scroll", function () {
         if (sraf) return;
         sraf = requestAnimationFrame(function () {
           sraf = 0;
+          var r = heroMedia.getBoundingClientRect();
+          if (r.bottom <= 0) return;
           var y = Math.min(window.scrollY, 520);
-          scrollShift = -y * 0.09;
-          if (!raf) { heroTilt.style.willChange = "transform"; paint(); heroTilt.style.willChange = "auto"; }
+          var sh = -y * 0.09;
+          if (Math.abs(sh - lastShift) < 0.05) return;
+          lastShift = sh; scrollShift = sh;
+          if (!raf) paint();
         });
       }, { passive: true });
       paint();
     }
 
-    var bar = $("#topbar");
+    var bar = $("#topbar"), stuckNow = false;
     window.addEventListener("scroll", function () {
-      if (window.scrollY > 8) bar.classList.add("stuck"); else bar.classList.remove("stuck");
+      var s2 = window.scrollY > 8;
+      if (s2 === stuckNow) return;
+      stuckNow = s2;
+      if (s2) bar.classList.add("stuck"); else bar.classList.remove("stuck");
     }, { passive: true });
 
     $("#hymnSearch").addEventListener("input", function () { renderHymns(this.value); });
