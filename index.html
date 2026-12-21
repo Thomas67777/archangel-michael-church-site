@@ -1469,6 +1469,9 @@ html[data-night="1"] .verse-line.is-hit{background:rgba(224,174,114,.18);box-sha
 /* content-visibility dropped: it mis-measures anchor landings (#bible, jump menu, search) */
 @media (prefers-reduced-motion:reduce){.hl-beam,.hl-mote{will-change:auto}}
 
+/* owner link: a comfortable target */
+.owner-link{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:11px 18px}
+
 </style>
 </head>
 <body>
@@ -4718,6 +4721,36 @@ html[data-night="1"] .verse-line.is-hit{background:rgba(224,174,114,.18);box-sha
   }
   paint();
   document.addEventListener("amc:plan", paint);
+})();
+
+/* anchors: lazy text loads after the jump and shifts the page, so land again until it settles */
+(function(){
+  var armed = 0, timers = [];
+  function plainTarget(){
+    var h = (location.hash || "").slice(1);
+    if (!h || /^(b-|h-|y-)/.test(h)) return null;
+    var el = document.getElementById(h);
+    return el || null;
+  }
+  function land(){
+    if (!armed) return;
+    var el = plainTarget();
+    if (!el) return;
+    var y = el.getBoundingClientRect().top + window.pageYOffset - 64;
+    if (y < 0) y = 0;
+    window.scrollTo(0, y);
+  }
+  function schedule(){
+    armed = 1;
+    timers.forEach(clearTimeout); timers = [];
+    [0, 260, 700, 1500, 2600].forEach(function(ms){ timers.push(setTimeout(land, ms)); });
+    setTimeout(function(){ armed = 0; }, 4200);
+  }
+  window.addEventListener("hashchange", schedule);
+  ["wheel", "touchstart", "keydown"].forEach(function(ev){
+    window.addEventListener(ev, function(){ armed = 0; }, { passive: true });
+  });
+  if (location.hash) setTimeout(schedule, 400);
 })();
 
   /* ---------- owner panel ---------- */
