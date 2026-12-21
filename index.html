@@ -1396,6 +1396,23 @@ html[data-season="resurrection"] .hl-cine{opacity:.62}
 body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .att-privacy{margin:0 0 10px;line-height:1.6}
 
+/* reminder controls: one clear action */
+.verse-remind .remind-time{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--ink);font-weight:700;background:var(--card);border:1px solid var(--line)}
+.verse-remind .remind-time svg{flex:0 0 auto;opacity:.62}
+.verse-remind #remindBtn{background:#241C15;border-color:#241C15;color:#F6F0E6;font-weight:800;box-shadow:0 6px 16px rgba(36,28,21,.22)}
+.verse-remind #remindBtn:active{background:#120E0A;border-color:#120E0A;color:#F6F0E6}
+.verse-remind #verseCardBtn{background:transparent;border-color:transparent;color:var(--ink-3);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(169,106,46,.45)}
+html[data-night="1"] .verse-remind #remindBtn{background:#E0AE72;border-color:#E0AE72;color:#1B140E}
+html[data-night="1"] .verse-remind #verseCardBtn{color:rgba(242,230,212,.75)}
+@media (max-width:360px){
+  .clock-tiles{gap:6px}
+  .clock-tiles .tile{padding:10px 2px 8px}
+  .clock-tiles b{font-size:21px;letter-spacing:0}
+  .clock-tiles .tile span{font-size:10px}
+  .clock-title{font-size:21px;line-height:1.3}
+  .clock-title .script{display:block;font-size:1.08em;line-height:1.2}
+}
+
 </style>
 </head>
 <body>
@@ -1488,7 +1505,10 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
           </button>
           <div class="verse-remind">
             <label class="tiny muted" for="remindTime">تذكير بآية الصباح</label>
-            <button class="field remind-time" type="button" id="remindTimeBtn" aria-label="وقت تذكير آية الصباح">٧:٠٠ ص</button>
+            <button class="field remind-time" type="button" id="remindTimeBtn" aria-label="وقت تذكير آية الصباح">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.6V12l3 1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span id="remindTimeTxt">٧:٠٠ ص</span>
+            </button>
             <input type="time" id="remindTime" value="07:00" class="remind-time-hidden" tabindex="-1" aria-hidden="true">
             <button class="mini-btn" id="remindBtn" type="button">ضيفه في التقويم</button>
             <button class="mini-btn" id="verseCardBtn" type="button">صورة الآية</button>
@@ -4189,12 +4209,13 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     return arDigits(h12)+":"+arDigits(mi<10?"0"+mi:mi)+" "+suffix;
   }
   if(tbtn){
-    tbtn.textContent=fmtTime(inp.value);
+    var ttxt=document.getElementById("remindTimeTxt")||tbtn;
+    ttxt.textContent=fmtTime(inp.value);
     tbtn.addEventListener("click",function(){
       try{ if(inp.showPicker) inp.showPicker(); else inp.click(); }catch(e){ try{inp.click();}catch(e2){} }
     });
-    inp.addEventListener("change",function(){ tbtn.textContent=fmtTime(inp.value); });
-    inp.addEventListener("input",function(){ tbtn.textContent=fmtTime(inp.value); });
+    inp.addEventListener("change",function(){ ttxt.textContent=fmtTime(inp.value); });
+    inp.addEventListener("input",function(){ ttxt.textContent=fmtTime(inp.value); });
   }
   function pad(n){return (n<10?"0":"")+n;}
   function stamp(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";}
@@ -4256,19 +4277,22 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     x.fillStyle=g; x.fillRect(0,0,W,H);
     x.strokeStyle="rgba(169,106,46,.35)"; x.lineWidth=3; x.strokeRect(pad*0.55,pad*0.55,W-pad*1.1,H-pad*1.1);
     x.direction="rtl"; x.textAlign="right"; x.textBaseline="alphabetic";
-    var size=62, lines=[];
+    var size=104, lines=[];
     do{
       x.font=size+"px Amiri, serif";
       lines=wrap(x,text,W-pad*2);
-      if(lines.length*size*1.7 <= H*0.5) break;
-      size-=4;
-    }while(size>30);
-    var lh=size*1.7, blockH=lines.length*lh;
-    var startY=(H-blockH)/2 - 40;
+      if(lines.length<=3 && lines.length*size*1.72 <= H*0.55) break;
+      size-=3;
+    }while(size>40);
+    var lh=size*1.72, blockH=lines.length*lh;
+    var refGap=size*0.92;
+    var total=blockH+refGap+size*0.22;
+    var top=Math.max(pad*0.9,(H-total)/2);
+    var startY=top+size*0.82;
     x.fillStyle="#241C15";
     for(var i=0;i<lines.length;i++){ x.fillText(lines[i], W-pad, startY+i*lh); }
-    x.font="40px Amiri, serif"; x.fillStyle="#A96A2E";
-    if(ref) x.fillText(ref, W-pad, startY+blockH+70);
+    x.font="44px Amiri, serif"; x.fillStyle="#A96A2E";
+    if(ref) x.fillText(ref, W-pad, startY+blockH+refGap*0.55);
     x.font="30px Cairo, sans-serif"; x.fillStyle="rgba(36,28,21,.6)";
     x.fillText("كنيسة الملاك ميخائيل — شطانوف", W-pad, H-pad-10);
     try{
@@ -4891,10 +4915,11 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       last = txt;
       tiles.hidden = false;
       liveBox.hidden = true;
-      elD.textContent = cdDigits(d, 2);
-      elH.textContent = cdDigits(h, 2);
-      elM.textContent = cdDigits(mi, 2);
-      elS.textContent = cdDigits(se, 2);
+      var np = (window.innerWidth <= 360) ? 1 : 2;
+      elD.textContent = cdDigits(d, np);
+      elH.textContent = cdDigits(h, np);
+      elM.textContent = cdDigits(mi, np);
+      elS.textContent = cdDigits(se, np);
     }
     if (!cdFmt) { // no timezone data: fall back to a plain weekly clock rather than showing nothing
       var now0 = Date.now(), d0 = new Date(now0);
