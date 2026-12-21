@@ -3567,6 +3567,7 @@ html[data-night="1"] .verse-remind #verseCardBtn{color:rgba(242,230,212,.75)}
   if (pill && "IntersectionObserver" in window) {
     var seen = {};
     var sync = function () {
+      if (moving) { pill.classList.add("hide-while"); return; }
       var hide = false;
       for (var k in seen) if (seen[k]) hide = true;
       if (hide) pill.classList.add("hide-while"); else pill.classList.remove("hide-while");
@@ -3630,11 +3631,22 @@ html[data-night="1"] .verse-remind #verseCardBtn{color:rgba(242,230,212,.75)}
     if (blocked()) pill.classList.add("hide-while");
     else if (!pill.classList.contains("force-hide")) pill.classList.remove("hide-while");
   }
-  var guardTimer = 0;
+  var guardTimer = 0, settleTimer = 0, moving = false;
+  function movingSync() {
+    if (moving) { pill.classList.add("hide-while"); return; }
+    sync();
+    guard();
+  }
   window.addEventListener("scroll", function () {
-    requestAnimationFrame(guard);
+    moving = true;
+    pill.classList.add("hide-while");
+    clearTimeout(settleTimer);
     clearTimeout(guardTimer);
-    guardTimer = setTimeout(guard, 170);
+    settleTimer = setTimeout(function () {
+      moving = false;
+      requestAnimationFrame(movingSync);
+      guardTimer = setTimeout(movingSync, 170);
+    }, 260);
   }, { passive: true });
   window.addEventListener("resize", guard, { passive: true });
 
@@ -4915,7 +4927,7 @@ html[data-night="1"] .verse-remind #verseCardBtn{color:rgba(242,230,212,.75)}
       last = txt;
       tiles.hidden = false;
       liveBox.hidden = true;
-      var np = (window.innerWidth <= 360) ? 1 : 2;
+      var np = 1;
       elD.textContent = cdDigits(d, np);
       elH.textContent = cdDigits(h, np);
       elM.textContent = cdDigits(mi, np);
